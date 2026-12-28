@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Lightning } from "./lightning";
+import type { MountainJob } from "./mountain.worker";
 import { Moon, Sky } from "./sky";
 import { skyline } from "./skyline";
 
@@ -109,7 +110,89 @@ const TerrainFilters = memo(function TerrainFilters() {
   return lights.map((light, i) => <InkFilter key={i} light={light} id={`range-${i}`} />);
 });
 
+// Start with the normal server-rendered image. Once the browser has decoded it,
+// prepare all five inks off the main thread without fetching another image.
+function useMountainPrints() {
+  const source = useRef<HTMLImageElement>(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (
+      typeof Worker === "undefined" ||
+      typeof OffscreenCanvas === "undefined" ||
+      typeof createImageBitmap === "undefined"
+    ) return;
+    const image = source.current!;
+    const layers = image.parentElement!.querySelectorAll<HTMLCanvasElement>(".mountain-print");
+    let worker: Worker | undefined;
+    let url = "";
+    let version = 0;
+    function cancel() {
+      version++;
+      worker?.terminate();
+      worker = undefined;
+    }
+    async function prepare() {
+      if (!image.naturalWidth || image.currentSrc === url) return;
+      cancel();
+      url = image.currentSrc;
+      const request = version;
+      let bitmap: ImageBitmap | undefined;
+      try {
+        bitmap = await createImageBitmap(image);
+        if (request !== version) {
+          bitmap.close();
+          return;
+        }
+        setReady(false);
+        worker = new Worker(new URL("./mountain.worker.ts", import.meta.url), { type: "module" });
+        let next = 0;
+        worker.onerror = () => {
+          if (request === version) cancel();
+        };
+        worker.onmessage = ({ data }: MessageEvent<ImageBitmap>) => {
+          if (request !== version) return data.close();
+          try {
+            const canvas = layers[next++];
+            canvas.width = data.width;
+            canvas.height = data.height;
+            const renderer = canvas.getContext("bitmaprenderer");
+            if (renderer) {
+              renderer.transferFromImageBitmap(data);
+            } else {
+              const ctx = canvas.getContext("2d");
+              if (!ctx) return cancel();
+              ctx.drawImage(data, 0, 0);
+            }
+          } catch {
+            return cancel();
+          } finally {
+            data.close();
+          }
+          if (next === layers.length) {
+            cancel();
+            setReady(true);
+          }
+        };
+        const job: MountainJob = { image: bitmap, palettes: lights.map((item) => item.ink) };
+        worker.postMessage(job, [bitmap]);
+      } catch {
+        // The SVG path remains fully interactive if a worker or bitmap is unavailable.
+        bitmap?.close();
+        if (request === version) cancel();
+      }
+    }
+    image.addEventListener("load", prepare);
+    if (image.complete) void prepare();
+    return () => {
+      cancel();
+      image.removeEventListener("load", prepare);
+    };
+  }, []);
+  return { source, ready };
+}
+
 export function Landscape({ children }: { children: ReactNode }) {
+  const { source, ready } = useMountainPrints();
   const [{ index, previous, automatic }, setPhase] = useState({
     index: 1,
     previous: 1,
@@ -232,16 +315,23 @@ export function Landscape({ children }: { children: ReactNode }) {
       </svg>
       <TerrainFilters />
       <InkFilter light={light} id="alpine-ink" />
-      <InkFilter light={light} id="alpine-loupe" />
+      {!ready && <InkFilter light={light} id="alpine-loupe" />}
       {crossing && (
         <span
           className="sky-previous"
           key={previous}
           aria-hidden="true"
           style={{ backgroundColor: lights[previous].sky }}
+          onAnimationEnd={() => {
+            setPhase((state) =>
+              state.previous === previous && state.index === index
+                ? { ...state, previous: index }
+                : state,
+            );
+          }}
         />
       )}
-      <div className="landscape">
+      <div className="landscape" data-printed={ready || undefined}>
         <button
           type="button"
           className="solar-disc"
@@ -314,28 +404,48 @@ export function Landscape({ children }: { children: ReactNode }) {
           </span>
           <Moon />
         </button>
-        {(crossing ? [index, previous] : [index]).map((i) => (
+        <Image
+          ref={source}
+          className="range"
+          alt=""
+          draggable={false}
+          src="/ascent.webp"
+          fill
+          preload
+          sizes={landscapeSizes}
+          quality={86}
+          data-ink={light.name}
+          style={ready ? undefined : { filter: `url(#range-${index})` }}
+        />
+        {!ready && crossing && (
           <Image
-            key={i}
-            className={i === index ? "range" : "range-previous"}
+            key={`photo-${previous}`}
+            className="range-previous"
             alt=""
             draggable={false}
             src="/ascent.webp"
             fill
-            preload={i === 1}
-            loading={i === 1 ? undefined : "eager"}
+            loading="eager"
             sizes={landscapeSizes}
             quality={86}
-            data-ink={lights[i].name}
-            style={{ filter: `url(#range-${i})` }}
-            onAnimationEnd={() => {
-              if (i === index) return;
-              setPhase((state) =>
-                state.previous === i && state.index === index ? { ...state, previous: index } : state,
-              );
-            }}
+            data-ink={lights[previous].name}
+            style={{ filter: `url(#range-${previous})` }}
           />
-        ))}
+        )}
+        <div className="mountain-prints" aria-hidden="true">
+          {lights.map(({ name }, i) => (
+            <canvas
+              key={name}
+              width={1}
+              height={1}
+              data-ink={name}
+              className={
+                "mountain-print" +
+                (i === index ? " range-current" : i === previous ? " range-previous" : "")
+              }
+            />
+          ))}
+        </div>
         <span className="valley-shadow" aria-hidden="true" />
         <span className="range-light" aria-hidden="true" />
         {/* Keep the outgoing weather moving until the previous terrain has faded. */}

@@ -61,8 +61,12 @@ export function Cursor() {
     const glyph = node.querySelector("path[data-symbol]")!;
     const label = node.querySelector("span")!;
     const lens = node.querySelector<HTMLCanvasElement>(".lens-image")!;
+    const fadingLens = node.querySelector<HTMLCanvasElement>(".lens-previous")!;
+    const ctx = lens.getContext("2d");
+    const old = fadingLens.getContext("2d");
     const title = document.querySelector<HTMLElement>(".identity h1")!;
     const scene = document.querySelector<HTMLElement>(".scene")!;
+    const landscape = scene.querySelector<HTMLElement>(".landscape")!;
     let x = 0,
       y = 0,
       frame = 0,
@@ -73,6 +77,21 @@ export function Cursor() {
     let measured: Element | undefined;
     let beam = NaN;
     let ridge: Path2D | undefined;
+    let current: HTMLCanvasElement | null = null;
+    let outgoing: HTMLCanvasElement | null = null;
+    let fade: Animation | undefined;
+
+    function syncPrints() {
+      fade?.cancel();
+      fade = undefined;
+      current = landscape.hasAttribute("data-printed")
+        ? landscape.querySelector<HTMLCanvasElement>(".range-current")
+        : null;
+      outgoing =
+        current && landscape.querySelector<HTMLCanvasElement>(".mountain-print.range-previous");
+      lens.toggleAttribute("data-printed", !!current);
+      if (tracking && node.dataset.mode === "lens") queue();
+    }
 
     function measure(element: Element) {
       if (element !== measured || !bounds) {
@@ -83,17 +102,44 @@ export function Cursor() {
     }
 
     function magnify(mountain: HTMLImageElement) {
-      if (!mountain.complete || !mountain.naturalWidth) return false;
-      const ctx = lens.getContext("2d");
+      if (!current && (!mountain.complete || !mountain.naturalWidth)) return false;
       if (!ctx) return false;
       const box = measure(mountain);
-      // Sample the decoded image directly. Clip out its printed sky so the moving
-      // sun or moon remains visible right up to the edge of the enlarged ridge.
       const size = Math.round(lensSize * Math.min(window.devicePixelRatio, 2));
-      const scale = (size / lensSize) * zoom;
       if (lens.width !== size) lens.width = lens.height = size;
-      ridge ??= new Path2D(skyline);
       ctx.clearRect(0, 0, size, size);
+      if (current) {
+        // Copy only the small window beneath the pointer. The worker has already
+        // cut out the sky and applied the ink, including the hiker's jacket.
+        const sx = current.width / box.width;
+        const sy = current.height / box.height;
+        const w = (lensSize * sx) / zoom;
+        const h = (lensSize * sy) / zoom;
+        const left = (x - box.left) * sx - w / 2;
+        const top = (y - box.top) * sy - h / 2;
+        ctx.drawImage(current, left, top, w, h, 0, 0, size, size);
+        if (outgoing && old) {
+          if (fadingLens.width !== size) fadingLens.width = fadingLens.height = size;
+          old.clearRect(0, 0, size, size);
+          old.drawImage(outgoing, left, top, w, h, 0, 0, size, size);
+          // Join an in-flight fade at the same time, even on entry halfway through.
+          // The compositor can finish the fade while the mouse is stationary.
+          if (!fade) {
+            const transition = outgoing.getAnimations()[0];
+            if (transition?.effect) {
+              fade = fadingLens.animate([{ opacity: 1 }, { opacity: 0 }], {
+                duration: Number(transition.effect.getComputedTiming().duration),
+                easing: "ease-in-out",
+              });
+              if (transition.startTime !== null) fade.startTime = transition.startTime;
+            }
+          }
+        }
+        return true;
+      }
+      // Use the live SVG palette while prints are being prepared or unavailable.
+      const scale = (size / lensSize) * zoom;
+      ridge ??= new Path2D(skyline);
       ctx.save();
       ctx.translate(size / 2 - (x - box.left) * scale, size / 2 - (y - box.top) * scale);
       ctx.scale((box.width * scale) / 1840, (box.height * scale) / 855);
@@ -175,6 +221,14 @@ export function Cursor() {
       if (!media.matches) return;
       listeners = new AbortController();
       const { signal } = listeners;
+      const prints = new MutationObserver(syncPrints);
+      prints.observe(scene, { attributeFilter: ["data-light", "data-from"] });
+      prints.observe(landscape, { attributeFilter: ["data-printed"] });
+      syncPrints();
+      signal.addEventListener("abort", () => {
+        prints.disconnect();
+        fade?.cancel();
+      });
       const resize = new ResizeObserver(queue);
       resize.observe(title);
       resize.observe(scene);
@@ -231,6 +285,7 @@ export function Cursor() {
       </div>
       <div className="lens">
         <canvas className="lens-image" width={lensSize} height={lensSize} />
+        <canvas className="lens-previous" width={lensSize} height={lensSize} />
       </div>
     </div>
   );

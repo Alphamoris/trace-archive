@@ -149,10 +149,18 @@
     scale 0.24s var(--ease),
     opacity 0.14s;
 }
-.lens-image {
+.lens-image,
+.lens-previous {
   display: block;
   width: 100%;
   height: 100%;
+}
+.lens-previous {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.lens-image:not([data-printed]) {
   filter: url("#alpine-loupe");
 }
 .precision .lens:before,

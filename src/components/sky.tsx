@@ -5,11 +5,10 @@ import { animateSurface, prepareSurface } from "./animate-surface";
 
 type Brush = CanvasRenderingContext2D;
 type Motion = (ctx: Brush, seconds: number, variation: number) => void;
-type Wind = {
+type Wind = Readonly<{
   color: [number, number, number];
   paint: (ctx: Brush, seconds: number, cloud: HTMLCanvasElement) => void;
-  cloud?: HTMLCanvasElement;
-};
+}>;
 const tau = 2 * Math.PI;
 const ramp = (v: number) => Math.max(0, Math.min(1, v));
 
@@ -232,6 +231,24 @@ const effects = {
   Sunset: [271, 19, 649, 137, 24, wind(cirrus, [137, 55, 70])],
   Moonlight: [435, 0, 485, 176, 48, night],
 } as const;
+const clouds = new Map<keyof typeof effects, HTMLCanvasElement>();
+const cloudPhases = ["Golden hour", "Sunset", "Dawn"] as const;
+
+function* cloudFor(phase: keyof typeof effects, color: Wind["color"]) {
+  const cached = clouds.get(phase);
+  if (cached) return cached;
+  const cloud = yield* vapor(color);
+  clouds.set(phase, cloud);
+  return cloud;
+}
+
+// Use idle time during the opening scene so the first fade can start immediately.
+function* warmClouds() {
+  for (const name of cloudPhases) {
+    yield* cloudFor(name, effects[name][5].color);
+    yield;
+  }
+}
 
 export function Sky({ phase }: { phase: keyof typeof effects }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -251,7 +268,7 @@ export function Sky({ phase }: { phase: keyof typeof effects }) {
     resize.observe(canvas);
     // A short visit to moonlight can still show any of the three trajectories.
     const variation = Math.floor(Math.random() * meteorPaths.length);
-    function play() {
+    function play(cloud?: HTMLCanvasElement) {
       return animateSurface(canvas, fps, (ctx, t) => {
         const sx = canvas.width / w;
         const sy = canvas.height / h;
@@ -259,22 +276,30 @@ export function Sky({ phase }: { phase: keyof typeof effects }) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.setTransform(sx, 0, 0, sy, -left * sx, -top * sy);
         if (typeof effect === "function") effect(ctx, t, variation);
-        else if (effect.cloud) effect.paint(ctx, t, effect.cloud);
+        else if (cloud) effect.paint(ctx, t, cloud);
         ctx.restore();
       });
     }
-    // Generate the texture in idle slices only on first use, never in a drawing frame.
-    function* prepare(wind: Wind) {
-      wind.cloud = yield* vapor(wind.color);
-      return play();
+    // A manual phase change may arrive before the idle work is finished.
+    function* prepare(color: Wind["color"]) {
+      const cloud = yield* cloudFor(phase, color);
+      return play(cloud);
     }
+    const stopWarmup =
+      phase === "Daylight" && clouds.size < cloudPhases.length
+        ? prepareSurface(canvas, warmClouds())
+        : undefined;
+    const cached = clouds.get(phase);
     const stop =
-      typeof effect === "function" || effect.cloud ? play() : prepareSurface(canvas, prepare(effect));
+      typeof effect === "function" || cached
+        ? play(cached)
+        : prepareSurface(canvas, prepare(effect.color));
     return () => {
       resize.disconnect();
+      stopWarmup?.();
       stop?.();
     };
-  }, [effect, fps, h, left, top, w]);
+  }, [effect, fps, h, left, phase, top, w]);
   return (
     <canvas
       key={phase}

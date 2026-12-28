@@ -65,12 +65,40 @@ html:has(.scene[data-automatic]) .masthead {
 }
 .landscape img {
   clip-path: url(#ridgeline);
-  mask-image:
-    linear-gradient(transparent 66%, black 82%), linear-gradient(90deg, transparent 40%, black 48%);
   object-fit: cover;
 }
+/* Keep the native ridgeline hit area even after the five prints are ready. */
+.landscape[data-printed] .range {
+  opacity: 0;
+}
+.mountain-prints {
+  visibility: hidden;
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+[data-printed] .mountain-prints {
+  visibility: visible;
+}
+.mountain-print {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mountain-print:not(.range-current, .range-previous) {
+  display: none;
+}
+.mountain-print.range-previous {
+  z-index: 1;
+}
+.landscape [data-ink] {
+  mask-image:
+    linear-gradient(transparent 66%, black 82%), linear-gradient(90deg, transparent 40%, black 48%);
+}
 /* Let the low, distant ridge disappear into blue haze without muting the summit. */
-.landscape img[data-ink="Moonlight"] {
+.landscape [data-ink="Moonlight"] {
   mask-image:
     linear-gradient(transparent 75%, #0005 77%, black 82%),
     linear-gradient(90deg, transparent 37%, black 47%);
