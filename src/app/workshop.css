@@ -1,0 +1,458 @@
+#projects .chapter-heading h2 {
+  font-size: clamp(70px, 17.3vw, 370px);
+  margin-block: 0.13em 0.18em;
+}
+.preface {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 25px;
+  margin-bottom: 4vw;
+}
+.preface p:first-child {
+  font-size: clamp(32px, 4vw, 90px);
+  font-weight: 550;
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+.preface p + p {
+  color: var(--fine);
+  max-width: 46ch;
+  font-size: clamp(16px, 1.28vw, 24px);
+}
+.preface a,
+.proof-link a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: var(--paper);
+}
+.machine {
+  --accent: #ff895e;
+  font-size: clamp(16px, 1.22vw, 24px);
+}
+.machine-label,
+.controls,
+.service-strip,
+.switch-bank,
+.records,
+.listings li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+}
+.machine-label {
+  color: var(--fine);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 14px;
+}
+.machine-label span:first-child {
+  color: var(--accent);
+}
+.machine-result,
+.minor output {
+  display: block;
+  min-height: 3em;
+  margin-top: 1em;
+  line-height: 1.4;
+  letter-spacing: -0.016em;
+  font-weight: 500;
+  font-size: 1.15em;
+  text-wrap: pretty;
+}
+.machine small {
+  display: block;
+  font-size: 0.84em;
+  color: var(--fine);
+  font-weight: 400;
+  line-height: 1.4;
+}
+.controls {
+  flex-wrap: wrap;
+  margin-top: 1.25em;
+}
+.controls span {
+  color: var(--fine);
+  font-size: 0.92em;
+}
+.controls button,
+.switch-bank button,
+.records button {
+  padding: 0.65em 1em;
+  font-weight: 570;
+  border: 1px solid;
+  min-height: 46px;
+  font-size: 0.94em;
+  line-height: 1.25;
+}
+.controls button:hover,
+.machine
+  :where(.minor, .vision, .stream, .inbox, .controls, .switch-bank)
+  button[aria-pressed="true"],
+.records button:hover,
+.switch-bank button:hover {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--paper);
+}
+.proof-link {
+  margin-top: 24px;
+  color: var(--fine);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+.proof-link a {
+  color: #ff9068;
+  display: inline-block;
+  animation: stamp 0.32s var(--ease);
+}
+@keyframes stamp {
+  from {
+    scale: 1.06;
+    opacity: 0.35;
+    rotate: -3deg;
+  }
+}
+.utterance {
+  font-size: clamp(26px, 3vw, 65px);
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+  margin-top: 0.85em;
+}
+.voice svg {
+  background: radial-gradient(#fff2 0.8px, transparent 1px) 0 0/12px 12px;
+  width: 100%;
+  margin-block: 1em;
+}
+.sound {
+  animation: speak 0.39s linear backwards;
+}
+@keyframes speak {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.service-strip {
+  gap: 0;
+  border-block: 1px solid var(--rule);
+}
+.service-strip button {
+  flex: 1;
+  padding: 1.2em 0.2em;
+  font-size: 1.03em;
+  letter-spacing: -0.03em;
+  font-weight: 560;
+}
+.service-strip button + button {
+  border-left: 1px solid var(--rule);
+}
+.service-strip i {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: var(--flare);
+  margin-right: 0.5em;
+}
+.service-strip small {
+  font-size: 11px;
+  margin-top: 8px;
+}
+.service-strip button:hover,
+.service-strip button[aria-pressed="true"] {
+  background: #3d2821;
+  color: var(--accent);
+}
+.service-strip [aria-pressed="true"] i {
+  background: transparent;
+  border: 1px solid;
+}
+.lightbox {
+  display: grid;
+  grid-template-columns: minmax(0, 2.35fr) minmax(102px, 1fr);
+  align-items: center;
+  gap: 5%;
+  margin-block: 1.65em;
+}
+.lightbox canvas {
+  width: 100%;
+  outline: 1px solid var(--rule);
+  outline-offset: 5px;
+}
+.kernel {
+  text-align: center;
+  color: var(--accent);
+}
+.kernel div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  margin: 0.7em 0;
+}
+.kernel div button {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  font: 500 1em var(--plex);
+  background: #ffffff12;
+  color: var(--fine);
+}
+.kernel div button[data-active="true"] {
+  background: var(--accent);
+  color: var(--ink);
+}
+.kernel button[data-negative="true"][data-active="true"] {
+  background: var(--paper);
+  color: var(--ink);
+}
+.kernel button:hover,
+.kernel button:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 1px;
+  position: relative;
+  z-index: 1;
+}
+.vision .filter-label {
+  margin-bottom: 0.75em;
+  font-size: 0.94em;
+}
+.kernel small {
+  min-height: 2.8em;
+}
+.switch-bank {
+  gap: 0;
+}
+.switch-bank button {
+  flex: 1;
+  padding-inline: 4px;
+  border-color: var(--rule);
+}
+.stream,
+.inbox {
+  --fine: #605447;
+  --rule: #54453660;
+  --accent: #a52e08;
+  color: var(--ink);
+  background: var(--paper);
+  padding: clamp(18px, 2.3vw, 50px);
+}
+.stream button:focus-visible,
+.inbox button:focus-visible {
+  outline-color: #ae300d;
+}
+.stream-drawing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 1.2em 0;
+}
+.stream svg {
+  width: 73%;
+  overflow: visible;
+  font-family: var(--plex);
+}
+.stream dl {
+  font-size: 0.86em;
+}
+.stream dd {
+  font-size: 2.2em;
+  line-height: 1;
+  font-weight: 630;
+  letter-spacing: -0.05em;
+  margin-bottom: 0.34em;
+}
+.stream dl div:nth-child(2) {
+  color: var(--accent);
+}
+.event {
+  transition:
+    translate 0.45s var(--ease),
+    opacity 0.35s;
+}
+.stream .controls button,
+.inbox .controls button {
+  padding-inline: 0.7em;
+}
+.stream .controls button:hover,
+.inbox .controls button:hover,
+.machine :is(.stream, .inbox) button[aria-pressed="true"],
+.inbox .switch-bank button:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.inbox {
+  background: #ffd9bc;
+  rotate: -1deg;
+}
+.inbox .switch-bank {
+  margin-top: 1.25em;
+}
+.envelopes {
+  position: relative;
+  margin-block: 1.1em;
+  transition: height 0.4s var(--ease);
+}
+.envelopes li {
+  position: absolute;
+  inset: 0 0 auto;
+  transition: transform 0.6s cubic-bezier(0.22, 0.75, 0.18, 1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 3.5em;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 570;
+  letter-spacing: -0.025em;
+}
+.envelopes [data-urgent="true"] {
+  color: var(--accent);
+}
+.study summary .block-art {
+  width: clamp(44px, 5vw, 96px);
+  color: #ff8356;
+}
+.study-inside {
+  align-items: start;
+}
+.study-inside > div:first-child > p {
+  margin: 0 0 30px;
+  max-width: 36ch;
+}
+.minor {
+  border-block: 1px solid var(--rule);
+  padding-block: 20px;
+}
+.minor .machine-label {
+  border: 0;
+  color: var(--accent);
+  margin-bottom: 1em;
+}
+.minor output {
+  color: var(--fine);
+  font-size: 1em;
+}
+.records {
+  align-items: stretch;
+  gap: 0.65em;
+}
+.records > * {
+  flex: 1;
+}
+.records b,
+.ticket {
+  display: block;
+  color: var(--accent);
+  font: 500 clamp(34px, 3.4vw, 70px)/1.4 var(--plex);
+  letter-spacing: -0.06em;
+  animation: stamp 0.4s var(--ease);
+}
+.records button {
+  padding: 12px 3px;
+  overflow-wrap: anywhere;
+}
+.records button:hover b {
+  color: #a2310c;
+}
+.ticket span {
+  color: var(--paper);
+  margin: 0 0.15em;
+}
+.ticket b {
+  color: var(--ink);
+  background: var(--accent);
+  margin-right: 0.12em;
+  padding: 0 0.08em;
+}
+.terminal {
+  font: 500 1.15em/1.6 var(--plex);
+  color: #ffa47c;
+  min-height: 5em;
+}
+.terminal i {
+  display: inline-block;
+  width: 10px;
+  height: 1em;
+  background: currentColor;
+  margin-left: 0.4em;
+}
+.bar i {
+  display: block;
+  height: 8px;
+  background: var(--flare);
+  transition: width 0.4s;
+}
+.bar i + i {
+  background: var(--paper);
+  height: 2px;
+  margin-top: 5px;
+}
+.listings li {
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--rule);
+}
+@media (max-width: 800px) {
+  .preface {
+    align-items: start;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+  .machine {
+    font-size: 16px;
+  }
+  .machine-label {
+    font-size: 10px;
+    letter-spacing: 0.03em;
+  }
+  .study summary .block-art {
+    width: 35px;
+  }
+  .service-strip button {
+    font-size: clamp(13px, 3.7vw, 16px);
+  }
+  .service-strip small,
+  .proof-link {
+    font-size: 10px;
+  }
+  .kernel div button {
+    font-size: 0.9em;
+  }
+  .controls button,
+  .switch-bank button,
+  .records button {
+    font-size: 14px;
+  }
+  .stream dl {
+    font-size: 0.79em;
+  }
+  .stream .controls button {
+    flex: 1;
+  }
+  .stream-drawing svg {
+    width: 70%;
+  }
+  .envelopes li {
+    font-size: 0.95em;
+  }
+  .inbox {
+    rotate: 0deg;
+  }
+  .study-inside .minor {
+    margin-top: 24px;
+  }
+}
+.inbox .switch-bank [aria-pressed="true"]::before {
+  content: "✓ ";
+  font-weight: 800;
+  color: #ff8f67;
+}
+.inbox .switch-bank [aria-pressed="false"] {
+  text-decoration: line-through;
+}
+.machine .service-strip button[aria-pressed="true"] {
+  text-decoration: line-through;
+}
