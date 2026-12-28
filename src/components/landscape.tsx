@@ -1,59 +1,72 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import Image from "next/image";
+import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Lightning } from "./lightning";
+import { Moon, Sky } from "./sky";
+import { skyline } from "./skyline";
 
 // Five inks from the darkest rock to the brightest snow, plus the sun and jacket.
 const lights = [
   {
     name: "Dawn",
-    invitation: "Time for me to rise.",
     ink: ["#0c1323", "#34384c", "#886e79", "#dca794", "#fff1dc"],
     sky: "#f1d0c8",
     sun: "#ff6436",
   },
   {
     name: "Daylight",
-    invitation: "Let’s light the peaks.",
     ink: ["#090e15", "#34373c", "#868483", "#cec5b6", "#fffaef"],
     sky: "#fbf1df",
     sun: "#fb430d",
   },
   {
     name: "Golden hour",
-    invitation: "Let’s turn the peaks gold.",
     ink: ["#130f17", "#493439", "#ab6949", "#f3b666", "#fff2ce"],
     sky: "#ffe0a2",
     sun: "#ff5409",
   },
   {
     name: "Sunset",
-    invitation: "Time for me to set.",
     ink: ["#0a0e21", "#292742", "#994759", "#f3835c", "#ffe2ac"],
     sky: "#ffac89",
     sun: "#fff5be",
   },
   {
     name: "Moonlight",
-    invitation: "The moon takes over.",
     ink: ["#030810", "#0e1b31", "#294662", "#53759a", "#aecadd"],
     sky: "#0c172a",
     sun: "#fff5d9",
   },
-];
+] as const;
+
+const phaseInterval = 5_000;
+// Match the painted landscape width, including its overhang beyond the phone screen.
+const landscapeSizes = [
+  "(max-height: 660px) and (min-aspect-ratio: 1/1) 105vw",
+  "(max-width: 610px) and (max-height: 745px) 104svh",
+  "(max-aspect-ratio: 1/1) clamp(138vw, 114svh, 226vw)",
+  "(max-width: 740px) and (min-height: 530px) clamp(138vw, 114svh, 226vw)",
+  "clamp(100vw, 188svh, 124vw)",
+].join(", ");
+
 const channel = (color: string, index: number) =>
   parseInt(color.slice(1 + 2 * index, 3 + 2 * index), 16) / 255;
 
-function InkFilter({ light, zoom = false }: { light: (typeof lights)[number]; zoom?: boolean }) {
+function InkFilter({ light, id }: { light: (typeof lights)[number]; id: string }) {
+  const lens = id === "alpine-loupe" || id === "alpine-ink";
+  const spot = id === "alpine-ink" ? light.sun : "#ff4f12";
   const table = (index: number) => light.ink.map((hex) => channel(hex, index)).join(" ");
   return (
     <svg width="0" height="0" aria-hidden="true" className="ink-filter">
       <defs>
         <filter
-          id={zoom ? "alpine-loupe" : "alpine-ink"}
+          id={id}
           x="0"
-          y="0"
+          y={lens ? "0" : "26%"}
           width="100%"
-          height="100%"
+          height={lens ? "100%" : "74%"}
+          primitiveUnits="objectBoundingBox"
           colorInterpolationFilters="sRGB"
         >
           <feColorMatrix
@@ -65,65 +78,170 @@ function InkFilter({ light, zoom = false }: { light: (typeof lights)[number]; zo
             <feFuncG type="table" tableValues={table(1)} />
             <feFuncB type="table" tableValues={table(2)} />
           </feComponentTransfer>
-          {/* Keep the spot colour independent of the tonal scale. */}
+          {/* The original sun is clipped out. Only the jacket needs spot ink on the cover. */}
           <feColorMatrix
             in="SourceGraphic"
             type="matrix"
-            values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2 -2 0 0 -.21"
+            x={lens ? "0%" : "65%"}
+            y={lens ? "0%" : "71%"}
+            width={lens ? "100%" : "6%"}
+            height={lens ? "100%" : "14%"}
+            values={`0 0 0 0 ${channel(spot, 0)}  0 0 0 0 ${channel(spot, 1)}  0 0 0 0 ${channel(spot, 2)}  2 -2 0 0 -.21`}
             result="spot"
           />
-          <feFlood floodColor={light.sun} result="sun" />
-          <feFlood floodColor="#ff4f12" y={zoom ? "0%" : "65%"} height={zoom ? "100%" : "35%"} />
-          <feComposite in2="sun" operator="over" />
-          <feComposite in2="spot" operator="in" />
-          <feComposite in2="mountains" operator="over" />
+          <feComposite
+            in="spot"
+            in2="mountains"
+            operator="over"
+            x="0"
+            y="0"
+            width="100%"
+            height="100%"
+          />
         </filter>
       </defs>
     </svg>
   );
 }
 
-export function Landscape({ artwork, children }: { artwork: ReactNode; children: ReactNode }) {
-  const [index, setIndex] = useState(1);
+// Keep each palette immutable so the outgoing mountain can fade without being recoloured.
+const TerrainFilters = memo(function TerrainFilters() {
+  return lights.map((light, i) => <InkFilter key={i} light={light} id={`range-${i}`} />);
+});
+
+export function Landscape({ children }: { children: ReactNode }) {
+  const [{ index, previous, automatic }, setPhase] = useState({
+    index: 1,
+    previous: 1,
+    automatic: false,
+  });
+  const stillMode = useRef(false);
+  const setIndex = (target: number | ((current: number) => number)) => {
+    const instant = stillMode.current;
+    setPhase((state) => {
+      const index = typeof target === "number" ? target : target(state.index);
+      return state.index === index
+        ? state
+        : { index, previous: instant ? index : state.index, automatic: false };
+    });
+  };
   const light = lights[index];
-  const next = lights[(index + 1) % lights.length];
   const disc = useRef<HTMLButtonElement>(null);
+  const dragUnit = useRef(48);
 
   useEffect(() => {
     const button = disc.current!;
+    const size = new ResizeObserver(([entry]) => {
+      dragUnit.current = Math.min(65, entry.contentRect.width * 0.22) || 48;
+    });
+    size.observe(button);
+    const still = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
     let timer: number | undefined;
     let inView = false;
+    let held = false;
+
+    // Each return or manual choice gets a full interval. Never catch up on missed phases.
+    function canAdvance() {
+      return (
+        inView &&
+        !held &&
+        !document.hidden &&
+        !still.matches &&
+        !document.querySelector("dialog[open]")
+      );
+    }
     function schedule() {
       window.clearTimeout(timer);
-      button.removeAttribute("data-invite");
-      if (inView && !document.hidden) {
-        timer = window.setTimeout(() => button.setAttribute("data-invite", ""), 4200);
-      }
+      if (!canAdvance()) return;
+      timer = window.setTimeout(() => {
+        if (!canAdvance()) return;
+        setPhase(({ index }) => ({
+          index: (index + 1) % lights.length,
+          previous: index,
+          automatic: true,
+        }));
+        schedule();
+      }, phaseInterval);
+    }
+    function hold(event: PointerEvent) {
+      if (!event.isPrimary || event.button !== 0) return;
+      held = true;
+      window.clearTimeout(timer);
+    }
+    function release() {
+      if (!held) return;
+      held = false;
+      schedule();
     }
     const observer = new IntersectionObserver(
       ([entry]) => {
-        inView = entry.intersectionRatio >= 0.65;
+        inView = entry.intersectionRatio >= 0.55;
         schedule();
       },
-      { threshold: 0.65 },
+      { threshold: 0.55 },
     );
     observer.observe(button);
-    document.addEventListener("visibilitychange", schedule);
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    button.addEventListener("pointerdown", hold, { signal });
+    button.addEventListener("lostpointercapture", release, { signal });
+    button.addEventListener("pointercancel", release, { signal });
+    button.addEventListener("click", schedule, { signal });
+    button.addEventListener("keydown", schedule, { signal });
+    stillMode.current = still.matches;
+    function syncMotion() {
+      stillMode.current = still.matches;
+      if (still.matches) setPhase((state) => ({ ...state, previous: state.index, automatic: false }));
+      schedule();
+    }
+    still.addEventListener("change", syncMotion, { signal });
+    document.addEventListener("visibilitychange", schedule, { signal });
+    document.addEventListener("toggle", schedule, { capture: true, signal });
+    document.addEventListener("close", schedule, { capture: true, signal });
     return () => {
-      observer.disconnect();
       window.clearTimeout(timer);
-      document.removeEventListener("visibilitychange", schedule);
+      size.disconnect();
+      observer.disconnect();
+      listeners.abort();
     };
-  }, [index]);
-  const drag = useRef<{ x: number; index: number; unit: number; moved: boolean } | null>(null);
+  }, []);
+  const drag = useRef<{
+    x: number;
+    index: number;
+    last: number;
+    unit: number;
+    moved: boolean;
+  } | null>(null);
   const cycle = (step: number) => setIndex((v) => (v + step + lights.length) % lights.length);
+  const crossing = index !== previous;
 
   return (
-    <div className="scene" data-light={light.name} style={{ "--sky": light.sky } as CSSProperties}>
-      <InkFilter light={light} />
-      <InkFilter light={light} zoom />
+    <div
+      className="scene"
+      data-light={light.name}
+      data-automatic={automatic || undefined}
+      data-from={lights[previous].name}
+      style={{ "--sky": light.sky, "--sun": light.sun } as CSSProperties}
+    >
+      <svg width="0" height="0" className="ink-filter" aria-hidden="true">
+        <defs>
+          <clipPath id="ridgeline" clipPathUnits="objectBoundingBox">
+            <path transform={`scale(${1 / 1840} ${1 / 855})`} d={skyline} />
+          </clipPath>
+        </defs>
+      </svg>
+      <TerrainFilters />
+      <InkFilter light={light} id="alpine-ink" />
+      <InkFilter light={light} id="alpine-loupe" />
+      {crossing && (
+        <span
+          className="sky-previous"
+          key={previous}
+          aria-hidden="true"
+          style={{ backgroundColor: lights[previous].sky }}
+        />
+      )}
       <div className="landscape">
-        {artwork}
         <button
           type="button"
           className="solar-disc"
@@ -150,15 +268,11 @@ export function Landscape({ artwork, children }: { artwork: ReactNode; children:
           }}
           onPointerDown={(event) => {
             if (!event.isPrimary || event.button !== 0) return;
-            // Keep the invitation as the click target. Only the sun itself starts a drag.
-            if (event.target !== event.currentTarget) {
-              drag.current = null;
-              return;
-            }
             drag.current = {
               x: event.clientX,
               index,
-              unit: Math.min(65, event.currentTarget.offsetWidth * 0.22),
+              last: index,
+              unit: dragUnit.current,
               moved: false,
             };
             event.currentTarget.setPointerCapture(event.pointerId);
@@ -174,12 +288,11 @@ export function Landscape({ artwork, children }: { artwork: ReactNode; children:
             const delta = event.clientX - start.x;
             if (Math.abs(delta) > 9) start.moved = true;
             if (!start.moved) return;
-            setIndex(
-              Math.max(
-                0,
-                Math.min(lights.length - 1, start.index + Math.round(delta / start.unit)),
-              ),
-            );
+            const step = start.index + Math.round(delta / start.unit);
+            const next = Math.max(0, Math.min(lights.length - 1, step));
+            if (next === start.last) return;
+            start.last = next;
+            setIndex(next);
           }}
           onPointerCancel={() => {
             drag.current = null;
@@ -190,20 +303,52 @@ export function Landscape({ artwork, children }: { artwork: ReactNode; children:
           }}
         >
           <span className="sr-only">Change mountain light, currently {light.name}. </span>
-          <span key={next.name} className="solar-note">
-            {next.invitation}{" "}
-            <span>
-              <b /> for {next.name}
-            </span>
+          <span className="solar-orb" aria-hidden="true">
+            {crossing && lights[previous].name !== "Moonlight" && (
+              <span
+                key={previous}
+                className="solar-tint"
+                style={{ "--sun": lights[previous].sun } as CSSProperties}
+              />
+            )}
           </span>
+          <Moon />
         </button>
+        {(crossing ? [index, previous] : [index]).map((i) => (
+          <Image
+            key={i}
+            className={i === index ? "range" : "range-previous"}
+            alt=""
+            draggable={false}
+            src="/ascent.webp"
+            fill
+            preload={i === 1}
+            loading={i === 1 ? undefined : "eager"}
+            sizes={landscapeSizes}
+            quality={86}
+            data-ink={lights[i].name}
+            style={{ filter: `url(#range-${i})` }}
+            onAnimationEnd={() => {
+              if (i === index) return;
+              setPhase((state) =>
+                state.previous === i && state.index === index ? { ...state, previous: index } : state,
+              );
+            }}
+          />
+        ))}
+        <span className="valley-shadow" aria-hidden="true" />
+        <span className="range-light" aria-hidden="true" />
+        {/* Keep the outgoing weather moving until the previous terrain has faded. */}
+        {automatic && crossing && <Sky key={previous} phase={lights[previous].name} />}
+        <Sky key={index} phase={light.name} />
+        {light.name === "Sunset" && <Lightning scene="ascent" />}
       </div>
       <div className="identity">{children}</div>
       <span id="light-help" className="sr-only">
         Click, drag horizontally or use the left and right arrow keys to change the light.
       </span>
       <span className="sr-only" role="status">
-        {light.name}
+        {automatic ? "" : light.name}
       </span>
     </div>
   );

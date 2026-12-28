@@ -24,6 +24,8 @@ function waveform(text: string, index: number) {
   }).join("");
 }
 
+const waves = turns.map(([input, reply]) => [waveform(input, 0), "", waveform(reply, 2)]);
+
 export function Voice() {
   const [stop, setStop] = useState(-1);
   const [turn, setTurn] = useState(0);
@@ -43,7 +45,7 @@ export function Voice() {
       </div>
       <p className="utterance">“{input}”</p>
       <svg viewBox="0 0 570 151" fill="none" strokeWidth="1.65" aria-hidden="true">
-        {[input, answer, answer].map((part, i) => (
+        {waves[turn].map((path, i) => (
           <g key={i} transform={"translate(" + i * 195 + " 0)"}>
             <path d="M0 74H180" stroke="#827b6e" strokeDasharray="2 4" />
             {stop < 0 || stop > i ? (
@@ -77,8 +79,8 @@ export function Voice() {
                 <path
                   className="sound"
                   key={turn + "-" + stop}
-                  d={waveform(part, i)}
-                  stroke={i === 1 ? "#faf1df" : "#ff5922"}
+                  d={path}
+                  stroke="#ff5922"
                   style={{ animationDelay: i * 145 + "ms" }}
                 />
               )

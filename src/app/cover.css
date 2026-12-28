@@ -1,8 +1,21 @@
+.scene,
+.masthead {
+  --pace: 0.3;
+}
+.scene[data-automatic],
+html:has(.scene[data-automatic]) .masthead {
+  --pace: 0.55;
+}
 .masthead:not(.scrolled) {
   background: transparent;
+  pointer-events: none;
+  transition:
+    background 0.18s,
+    padding 0.2s var(--ease),
+    color 0.14s calc(1.15s * var(--pace));
 }
-.masthead:not(.scrolled) .divider {
-  color: #ae330f;
+.masthead :is(.brand, .menu-button) {
+  pointer-events: auto;
 }
 .cover {
   height: clamp(655px, 100svh, 78vw);
@@ -16,15 +29,17 @@
   position: absolute;
 }
 .scene {
+  --transit: calc(2s * var(--pace));
+  isolation: isolate;
   position: absolute;
   inset: 0;
-  background: var(--sky);
+  background-color: var(--sky);
   color: #15161b;
 }
 .scene:before,
 .scene:after,
 .landscape:before,
-.landscape:after {
+.range-light {
   content: "";
   position: absolute;
   inset: 0;
@@ -34,6 +49,7 @@
   background: url("/grain.svg");
   opacity: 0.1;
   z-index: 1;
+  transition: opacity var(--transit);
 }
 .scene:after {
   background: linear-gradient(0deg, #090d15fa 0%, #090d15b8 6%, transparent 15%);
@@ -48,143 +64,144 @@
   isolation: isolate;
 }
 .landscape img {
-  filter: url("#alpine-ink");
-  mask-image: linear-gradient(transparent, black 18%);
+  clip-path: url(#ridgeline);
+  mask-image:
+    linear-gradient(transparent 66%, black 82%), linear-gradient(90deg, transparent 40%, black 48%);
   object-fit: cover;
 }
-.landscape:after {
-  background:
-    radial-gradient(ellipse 24% 41% at 71% 32%, #ffb94a2e, transparent 72%),
-    linear-gradient(338deg, #183d6826 4%, transparent 42%);
-  mix-blend-mode: soft-light;
+/* Let the low, distant ridge disappear into blue haze without muting the summit. */
+.landscape img[data-ink="Moonlight"] {
+  mask-image:
+    linear-gradient(transparent 75%, #0005 77%, black 82%),
+    linear-gradient(90deg, transparent 37%, black 47%);
 }
+.valley-shadow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(104deg, #081427cd 8%, #0915289c 37%, transparent 59%);
+  mask-image: linear-gradient(transparent 52%, black 73% 91%, transparent);
+  opacity: 0;
+  transition: opacity var(--transit) ease-in-out;
+}
+.scene[data-light="Moonlight"] .valley-shadow {
+  opacity: 1;
+}
+.sky-previous {
+  background-image: inherit;
+  z-index: -1;
+}
+.sky-previous,
+.solar-tint,
+.range-previous {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  animation: soften-range var(--transit) ease-in-out;
+}
+@keyframes soften-range {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.scene:is([data-light="Moonlight"], [data-from="Moonlight"]) {
+  --transit: calc(2.8s * var(--pace));
+}
+/* The clipped mountain in front of the button masks both the artwork and the hit area. */
 .solar-disc {
   position: absolute;
   left: 59.8%;
   top: 12.8%;
   width: 24.72%;
   aspect-ratio: 1;
-  border-radius: 50%;
+  pointer-events: none;
   touch-action: pan-y pinch-zoom;
-  outline-offset: 8px;
-  cursor: ew-resize;
-  /* Stop the active disc at the ridge. The summit belongs to the loupe. */
-  clip-path: polygon(
-    -30% -110px,
-    130% -110px,
-    117% 0,
-    117% 51%,
-    84% 41%,
-    70% 25%,
-    62% 29%,
-    52% 44%,
-    25% 59%,
-    -8% 73%,
-    -17% 0
-  );
-
   user-select: none;
 }
-
-.solar-note {
+.solar-disc:focus-visible {
+  outline: none;
+}
+.solar-disc:focus-visible :is(.solar-orb, .lunar-orb) {
+  outline: 3px solid currentColor;
+  outline-offset: 6px;
+}
+.solar-orb,
+.lunar-orb {
   position: absolute;
-  left: 50%;
-  bottom: calc(100% + 16px);
-  translate: -50% 6px;
-  font-weight: 600;
-  font-size: clamp(14px, 1vw, 19px);
-  line-height: 1.27;
-  color: #fff8ec;
-  background: #141923;
-  padding: 0.76em 1.15em;
-  border-radius: 15px;
-  box-shadow:
-    0 0 0 1px #fff8dc61,
-    0 5px 15px #151c231c;
-  width: max-content;
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    opacity 0.25s,
-    translate 0.38s var(--ease);
-}
-.solar-note::before {
-  content: "";
-  position: absolute;
-  top: 99%;
-  left: calc(50% - 8px);
-  border: 8px solid transparent;
-  border-top-color: #141923;
-}
-.solar-note span {
-  display: block;
-  margin-top: 0.25em;
-  color: #ffac7e;
-  font-size: 0.9em;
-}
-.solar-note b::before {
-  content: "Click";
-}
-@media (hover: none) {
-  .solar-note b::before {
-    content: "Tap";
-  }
-}
-.solar-disc:focus-visible .solar-note b::before {
-  content: "Press Enter";
-}
-.solar-disc:is([data-invite], :focus-visible, :hover) .solar-note {
+  inset: 0;
   pointer-events: auto;
-  opacity: 1;
-  translate: -50% 0;
-}
-.solar-disc:has(.solar-note:hover) {
-  cursor: pointer;
-}
-@media (max-aspect-ratio: 1/1), (max-width: 900px), (max-height: 690px), (min-aspect-ratio: 17/10) {
-  .solar-note {
-    bottom: calc(100% + 10px);
-    font-size: clamp(12px, 1.5vw, 15px);
-    padding: 0.52em 0.8em;
-    border-radius: 10px;
-    z-index: 1;
-  }
-}
-
-@media (max-height: 630px),
-  (min-aspect-ratio: 17/10) and (max-height: 900px),
-  (min-aspect-ratio: 19/10) {
-  .solar-note {
-    bottom: 92%;
-  }
-}
-@media (max-height: 500px) and (min-aspect-ratio: 2/1) {
-  .solar-note {
-    bottom: 84%;
-    font-size: 11px;
-  }
-}
-.solar-disc:focus-visible:after {
-  box-shadow: inset 0 0 0 5px currentColor;
-}
-.solar-disc:after {
-  content: "";
-  position: absolute;
-  inset: -3%;
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
-  background: repeating-conic-gradient(currentColor 0 0.38deg, transparent 0.38deg 4deg);
-  mask: radial-gradient(closest-side, transparent calc(100% - 7px), black calc(100% - 6px));
-  clip-path: polygon(0 0, 100% 0, 100% 38%, 0 57%);
-  opacity: 0;
   transition:
-    opacity 0.24s,
-    rotate 0.6s var(--ease);
+    transform var(--transit) cubic-bezier(0.36, 0, 0.21, 1),
+    opacity calc(1s * var(--pace));
 }
-.solar-disc:is(:focus-visible, :hover):after {
-  opacity: 0.6;
-  rotate: -6deg;
+.solar-tint {
+  border-radius: inherit;
+}
+.solar-orb,
+.solar-tint {
+  background:
+    radial-gradient(circle at 53% 70%, #ffd06255, transparent 66%), url("/grain.svg"), var(--sun);
+  background-blend-mode: normal, soft-light, normal;
+  box-shadow: 0 0 4em color-mix(in srgb, var(--sun) 14%, transparent);
+}
+.scene[data-light="Dawn"] .solar-orb {
+  transform: translate(-18%, 36%);
+}
+.scene[data-light="Golden hour"] .solar-orb {
+  transform: translate(5%, 8%);
+}
+.scene[data-light="Sunset"] .solar-orb {
+  transform: translate(11%, 22%);
+}
+.lunar-orb {
+  background: radial-gradient(circle at 38% 33%, #fffefa 3%, #fff7df 51%, #d5d8db 86%);
+  box-shadow:
+    0 0 1.5em #fff3cb48,
+    0 0 7em #a3cfff6b;
+  transform: translate(-14%, 83%);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform calc(1.55s * var(--pace)) ease-in,
+    opacity calc(0.4s * var(--pace)) calc(1.15s * var(--pace)),
+    visibility 0s calc(1.55s * var(--pace));
+}
+.scene[data-light="Moonlight"] .solar-orb {
+  transform: translate(19%, 81%);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform calc(1.58s * var(--pace)) ease-in-out,
+    opacity calc(0.55s * var(--pace)) calc(1.12s * var(--pace)),
+    visibility 0s calc(1.67s * var(--pace));
+}
+.scene[data-light="Moonlight"] .lunar-orb {
+  transform: translate(0, 0);
+  visibility: visible;
+  opacity: 1;
+}
+.scene[data-light="Moonlight"] .lunar-orb,
+.scene[data-from="Moonlight"]:not([data-light="Moonlight"]) .solar-orb {
+  transition:
+    transform calc(2s * var(--pace)) calc(0.79s * var(--pace)) cubic-bezier(0.26, 0.1, 0.24, 1),
+    opacity calc(0.55s * var(--pace)) calc(0.79s * var(--pace));
+}
+/* Blend the light into the print below the animated weather. */
+.range-light {
+  background:
+    radial-gradient(ellipse 24% 41% at 71% 32%, #ffb94a2e, transparent 72%),
+    linear-gradient(338deg, #183d6826 4%, transparent 42%);
+  mix-blend-mode: soft-light;
 }
 .identity {
+  transition: color 0.14s ease calc(var(--transit) * 0.43);
   position: absolute;
   z-index: 1;
   top: 20%;
@@ -210,40 +227,6 @@
   text-transform: uppercase;
   margin: 0.18em 0 0.195em -0.041em;
 }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  html[data-precision] .identity h1:hover {
-    background:
-      radial-gradient(
-        circle clamp(70px, 7vw, 158px) at var(--ink-x) var(--ink-y),
-        transparent 0 74%,
-        currentColor 100%
-      ),
-      repeating-radial-gradient(
-        ellipse 105px 72px at var(--ink-x) var(--ink-y),
-        var(--pencil, #a52c0a) 0 5px,
-        var(--line-work, #dc531c) 5.7px 7px,
-        var(--pencil, #a52c0a) 7.7px 10px
-      );
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-}
-.scene[data-light="Dawn"],
-.scene[data-light="Golden hour"] {
-  --pencil: #8d2709;
-  --line-work: #ca420d;
-}
-.scene[data-light="Sunset"] {
-  --pencil: #762109;
-  --line-work: #af310c;
-}
-html:has(.scene[data-light="Sunset"]) .masthead:not(.scrolled) :is(.touch-link:hover, .divider) {
-  color: #762109;
-}
-.scene[data-light="Moonlight"] {
-  --pencil: #ffb477;
-  --line-work: #f67442;
-}
 .identity h1 span {
   display: block;
   white-space: nowrap;
@@ -254,6 +237,56 @@ html:has(.scene[data-light="Sunset"]) .masthead:not(.scrolled) :is(.touch-link:h
   width: 0.135em;
   aspect-ratio: 1;
   margin-left: 0.045em;
+}
+@property --lit-ink {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #15161b;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .scene[data-light="Dawn"] {
+    --glint: #ad3821;
+  }
+  .scene[data-light="Golden hour"] {
+    --glint: #b54c08;
+  }
+  .scene[data-light="Sunset"] {
+    --glint: #94280d;
+  }
+  .scene[data-light="Moonlight"] {
+    --glint: #ffc881;
+  }
+  /* Move just a narrow band of light across the solid ink on both lines. */
+  html[data-precision] .identity h1 {
+    --lit-ink: currentColor;
+    background-color: currentColor;
+    background-image: linear-gradient(
+      116deg,
+      currentColor calc(50% - 0.95em),
+      var(--lit-ink) 50%,
+      currentColor calc(50% + 0.95em)
+    );
+    background-size: 3em 100%;
+    background-repeat: no-repeat;
+    background-position-x: calc(var(--beam, 0px) - 1.5em);
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    transition: --lit-ink 0.2s ease;
+  }
+  html[data-precision] .identity h1:hover {
+    --lit-ink: var(--glint, #cd4010);
+  }
+  .identity h1 i {
+    transition:
+      border-radius 0.4s var(--ease),
+      translate 0.48s var(--ease),
+      background-color 0.35s;
+  }
+  html[data-precision] .identity h1:hover i {
+    border-radius: 50%;
+    translate: 0 -0.055em;
+    background-color: var(--sun);
+  }
 }
 .specialties {
   font-size: clamp(18px, 1.5vw, 32px);
@@ -293,10 +326,7 @@ html:has(.scene[data-light="Sunset"]) .masthead:not(.scrolled) :is(.touch-link:h
 .contents a:focus-visible {
   outline-color: #ffb489;
 }
-.scene[data-light="Dawn"] .landscape img,
-.scene[data-light="Sunset"] .landscape img {
-  mask-image: linear-gradient(transparent, black 25%);
-}
+
 .scene[data-light="Moonlight"],
 html:has(.scene[data-light="Moonlight"]) .masthead:not(.scrolled) {
   color: #f5f2e8;
@@ -304,23 +334,17 @@ html:has(.scene[data-light="Moonlight"]) .masthead:not(.scrolled) {
 html:has(.scene[data-light="Moonlight"]) .masthead:not(.scrolled) .menu-button {
   background: var(--paper);
   color: var(--ink);
-  transition: none;
 }
-html:has(.scene[data-light="Moonlight"]) .masthead:not(.scrolled) :is(.divider, .touch-link:hover) {
-  color: #ff8056;
+html:has(.scene:is([data-light="Moonlight"], [data-from="Moonlight"]))
+  .masthead:not(.scrolled)
+  .menu-button {
+  transition:
+    background-color 0.14s calc(1.15s * var(--pace)),
+    color 0.14s calc(1.15s * var(--pace));
 }
 html:has(.scene[data-light="Moonlight"]) .masthead:not(.scrolled) :focus-visible,
 .scene[data-light="Moonlight"] :focus-visible {
   outline-color: #ff865c;
-}
-.scene[data-light="Moonlight"] .landscape img {
-  mask-image:
-    linear-gradient(transparent 5%, black 71%),
-    radial-gradient(ellipse 12.34% 26.5% at 72.12% 39.4%, black 99%, transparent 101%);
-}
-.scene[data-light="Moonlight"] .landscape:after {
-  mix-blend-mode: screen;
-  background: radial-gradient(ellipse 21% 45% at 72% 39%, #9dbceb60, transparent 86%);
 }
 .scene[data-light="Moonlight"]:before {
   background:
@@ -331,10 +355,14 @@ html:has(.scene[data-light="Moonlight"]) .masthead:not(.scrolled) :focus-visible
   opacity: 0.23;
   z-index: auto;
 }
-.scene[data-light="Moonlight"] .landscape:before {
-  mask-image: linear-gradient(transparent, black 15%);
-  z-index: 1;
-  background: linear-gradient(104deg, #081427cd 8%, #0915289c 37%, transparent 59%);
+/* Low-angle sunlight lingers at the horizon as the sky darkens. */
+.landscape:before {
+  opacity: 0;
+  transition: opacity var(--transit) ease-in-out;
+  background: radial-gradient(ellipse 35% 27% at 72% 40%, #ffdb91d9, #ffaf6a42 57%, transparent);
+}
+.scene:is([data-light="Dawn"], [data-light="Sunset"]) .landscape:before {
+  opacity: 1;
 }
 @media (max-width: 1000px) {
   .contents a {
@@ -356,16 +384,14 @@ html:has(.scene[data-light="Moonlight"]) .masthead:not(.scrolled) :focus-visible
     height: max(720px, 100svh);
     min-height: 115vw;
   }
-  .scene[data-light="Moonlight"] .landscape:before {
-    display: none;
+  /* Continue the ink below the lifted landscape behind the second row of links. */
+  .scene {
+    background-image: linear-gradient(0deg, #090d15 35px, transparent 36px);
   }
   .landscape {
     --span: clamp(138%, 114svh, 226%);
     right: min(0px, 41% - var(--span) * 0.28);
     bottom: 28px;
-  }
-  .scene {
-    background: linear-gradient(0deg, #090d15 29px, var(--sky) 30px);
   }
   .identity {
     top: clamp(105px, 13.5svh, 164px);

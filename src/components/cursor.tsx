@@ -1,6 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { skyline } from "./skyline";
+
+const zoom = 1.92;
+const lensSize = 136;
+const lean = Math.tan((26 * Math.PI) / 180);
 
 // The small tip always marks the actual click. The companion mark sits clear of the target.
 const symbols = {
@@ -12,7 +17,6 @@ const symbols = {
   press: "M4 11L9 16L18 6",
   menu: "M3 6H19M3 11H15M3 16H19",
   email: "M2 5H20V17H2ZM2 5L11 12L20 5",
-  copy: "M8 8H19V19H8ZM4 14H3V3H14V4",
   write: "M3 19L4 14L16 2L20 6L8 18ZM13 5L17 9",
   photo: "M2 5H20V18H2ZM3 16L8 11L12 15L15 12L20 17M15 9h.5",
   deal: "M2 15L6 3L10 4M9 17L12 4L20 6L17 19Z",
@@ -21,7 +25,6 @@ const symbols = {
   next: "M3 11H19M12 4L19 11L12 18",
   previous: "M19 11H3M10 4L3 11L10 18",
   swipe: "M1 11H21M6 6L1 11L6 16M16 6L21 11L16 16",
-  light: "M1 11H21M6 6L1 11L6 16M16 6L21 11L16 16",
 };
 
 function action(target: Element) {
@@ -34,11 +37,10 @@ function action(target: Element) {
   const el = target.closest("summary, a[href], button");
   if (el instanceof HTMLElement) {
     if (el.dataset.cue) return el.dataset.cue;
-    if (el.matches(".solar-disc")) return target.closest(".solar-note") ? "next" : "light";
+    if (el.matches(".solar-disc")) return "light";
     if (el.matches("summary")) return el.parentElement?.hasAttribute("open") ? "close" : "open";
     if (el.matches(".menu-button")) return "menu";
     if (el.matches(".signature .action")) return "write";
-    if (el.matches(".copy-email")) return "copy";
     if (el.matches(".album button")) return "photo";
     if (el.matches('a[href^="mailto:"]')) return "email";
     if (el.matches('a[href="#origin"]')) return "return";
@@ -58,8 +60,7 @@ export function Cursor() {
     const node = host.current!;
     const glyph = node.querySelector("path[data-symbol]")!;
     const label = node.querySelector("span")!;
-    const lens = node.querySelector<HTMLElement>(".lens-image")!;
-    const mountain = document.querySelector<HTMLImageElement>(".landscape img")!;
+    const lens = node.querySelector<HTMLCanvasElement>(".lens-image")!;
     const title = document.querySelector<HTMLElement>(".identity h1")!;
     const scene = document.querySelector<HTMLElement>(".scene")!;
     let x = 0,
@@ -67,12 +68,45 @@ export function Cursor() {
       frame = 0,
       tracking = false,
       down = false;
-    let capture: Element | null = null;
-    let image = "";
+    let hit: Element | null = null;
+    let bounds: DOMRect | undefined;
+    let measured: Element | undefined;
+    let beam = NaN;
+    let ridge: Path2D | undefined;
+
+    function measure(element: Element) {
+      if (element !== measured || !bounds) {
+        bounds = element.getBoundingClientRect();
+        measured = element;
+      }
+      return bounds;
+    }
+
+    function magnify(mountain: HTMLImageElement) {
+      if (!mountain.complete || !mountain.naturalWidth) return false;
+      const ctx = lens.getContext("2d");
+      if (!ctx) return false;
+      const box = measure(mountain);
+      // Sample the decoded image directly. Clip out its printed sky so the moving
+      // sun or moon remains visible right up to the edge of the enlarged ridge.
+      const size = Math.round(lensSize * Math.min(window.devicePixelRatio, 2));
+      const scale = (size / lensSize) * zoom;
+      if (lens.width !== size) lens.width = lens.height = size;
+      ridge ??= new Path2D(skyline);
+      ctx.clearRect(0, 0, size, size);
+      ctx.save();
+      ctx.translate(size / 2 - (x - box.left) * scale, size / 2 - (y - box.top) * scale);
+      ctx.scale((box.width * scale) / 1840, (box.height * scale) / 855);
+      ctx.clip(ridge);
+      ctx.drawImage(mountain, 0, 0, 1840, 855);
+      ctx.restore();
+      return true;
+    }
 
     function clear() {
       tracking = false;
-      capture = null;
+      hit = null;
+      measured = undefined;
       down = false;
       cancelAnimationFrame(frame);
       frame = 0;
@@ -80,90 +114,90 @@ export function Cursor() {
     }
     function paint() {
       frame = 0;
-      const target = capture ?? document.elementFromPoint(x, y);
+      const target = hit?.isConnected ? hit : document.elementFromPoint(x, y);
       if (!target) return clear();
-      let mode = action(target);
+      // The browser already hit-tests the SVG clip path on the front mountain.
+      const zooming =
+        target instanceof HTMLImageElement && target.classList.contains("range") && magnify(target);
+      let mode = zooming ? "lens" : action(target);
       if (!mode) {
         delete root.dataset.precision;
         return;
       }
       if (mode === "point" && target.closest("[data-cue=swipe]")) mode = "swipe";
+      const left = x > innerWidth - 164;
+      const above = y > innerHeight - 55;
       if (title.contains(target)) {
-        const box = title.getBoundingClientRect();
-        title.style.setProperty("--ink-x", x - box.x + "px");
-        title.style.setProperty("--ink-y", y - box.y + "px");
-        mode = "ink";
-      } else if (mode === "point" && target.closest(".landscape")) {
-        const box = mountain.getBoundingClientRect();
-        const u = (x - box.x) / box.width;
-        const v = (y - box.y) / box.height;
-        // Keep the glass on rock and snow. Open sky retains the regular pointer.
-        if (v > Math.min(0.72, 0.27 + Math.abs(0.77 - u) * 1.15) && mountain.currentSrc) {
-          mode = "lens";
-          node.toggleAttribute("data-jacket", v > 0.65);
-          if (image !== mountain.currentSrc) {
-            image = mountain.currentSrc;
-            lens.style.backgroundImage = 'url("' + image + '")';
-          }
-          const zoom = 1.92;
-          lens.style.backgroundSize = box.width * zoom + "px " + box.height * zoom + "px";
-          lens.style.backgroundPosition =
-            68 - u * box.width * zoom + "px " + (68 - v * box.height * zoom) + "px";
+        const box = measure(title);
+        // Project the pointer onto the midline along the same lean as the brand slashes.
+        const next = Math.round(x - box.left + (y - box.top - box.height / 2) * lean);
+        if (next !== beam) {
+          beam = next;
+          title.style.setProperty("--beam", beam + "px");
         }
       }
       if (!root.hasAttribute("data-precision")) root.dataset.precision = "";
       node.style.transform = "translate3d(" + x + "px," + y + "px,0)";
       node.toggleAttribute("data-down", down);
-      node.toggleAttribute("data-left", x > innerWidth - 164);
-      node.toggleAttribute("data-above", y > innerHeight - 55);
+      node.toggleAttribute("data-river", !!target.closest("#experience"));
+      node.toggleAttribute("data-left", left);
+      node.toggleAttribute("data-above", above);
       if (node.dataset.mode !== mode) {
         node.dataset.mode = mode;
         glyph.setAttribute("d", symbols[mode as keyof typeof symbols] ?? "");
       }
-      const text = mode === "light" ? (down ? scene.dataset.light : "Drag light") : "";
+      const text = mode === "light" ? (down ? scene.dataset.light : "Click me") : "";
       if (label.textContent !== text) label.textContent = text ?? "";
     }
     function queue() {
+      // A stationary pointer can end up over a different element after scrolling or expanding.
+      hit = null;
+      measured = undefined;
       if (tracking && !frame) frame = requestAnimationFrame(paint);
     }
     function track(e: PointerEvent) {
-      if (!media.matches || e.pointerType !== "mouse") return clear();
+      if (e.pointerType !== "mouse") return clear();
+      if (e.type === "pointerover" && !tracking) return;
       tracking = true;
       x = e.clientX;
       y = e.clientY;
       down = !!(e.buttons & 1);
-      capture =
-        down && e.target instanceof Element && e.target.hasPointerCapture(e.pointerId)
-          ? e.target
-          : null;
-      queue();
+      hit = e.target instanceof Element && e.type !== "pointerup" ? e.target : null;
+      if (!frame) frame = requestAnimationFrame(paint);
     }
     function out(e: PointerEvent) {
-      if (!e.relatedTarget && !capture) clear();
+      if (!e.relatedTarget && !down) clear();
     }
-    const events = ["pointermove", "pointerdown", "pointerup"] as const;
-    for (const event of events) window.addEventListener(event, track);
-    window.addEventListener("pointerout", out);
-    window.addEventListener("pointercancel", clear);
-    window.addEventListener("blur", clear);
-    window.addEventListener("keydown", clear);
-    window.addEventListener("resize", queue);
-    document.addEventListener("scroll", queue, true);
-    document.addEventListener("toggle", queue, true);
-    document.addEventListener("visibilitychange", clear);
-    media.addEventListener("change", clear);
-    return () => {
+    let listeners: AbortController | undefined;
+    function sync() {
+      listeners?.abort();
       clear();
-      for (const event of events) window.removeEventListener(event, track);
-      window.removeEventListener("pointerout", out);
-      window.removeEventListener("pointercancel", clear);
-      window.removeEventListener("blur", clear);
-      window.removeEventListener("keydown", clear);
-      window.removeEventListener("resize", queue);
-      document.removeEventListener("scroll", queue, true);
-      document.removeEventListener("toggle", queue, true);
-      document.removeEventListener("visibilitychange", clear);
-      media.removeEventListener("change", clear);
+      if (!media.matches) return;
+      listeners = new AbortController();
+      const { signal } = listeners;
+      const resize = new ResizeObserver(queue);
+      resize.observe(title);
+      resize.observe(scene);
+      signal.addEventListener("abort", () => resize.disconnect());
+      for (const event of ["pointermove", "pointerdown", "pointerup", "pointerover"] as const) {
+        window.addEventListener(event, track, { passive: true, signal });
+      }
+      window.addEventListener("pointerout", out, { signal });
+      window.addEventListener("pointercancel", clear, { signal });
+      window.addEventListener("blur", clear, { signal });
+      window.addEventListener("keydown", clear, { signal });
+      window.addEventListener("resize", queue, { signal });
+      scene.addEventListener("load", queue, { capture: true, signal });
+      document.addEventListener("scroll", queue, { capture: true, passive: true, signal });
+      document.addEventListener("toggle", queue, { capture: true, signal });
+      document.addEventListener("visibilitychange", clear, { signal });
+    }
+    sync();
+    media.addEventListener("change", sync);
+    return () => {
+      listeners?.abort();
+      clear();
+      media.removeEventListener("change", sync);
     };
   }, []);
 
@@ -179,20 +213,6 @@ export function Cursor() {
       >
         <path d="M1 1L21 14L11 15L6 24Z" />
         <path d="M1 1L11 15L6 24Z" fill="#fff9ed" stroke="none" />
-      </svg>
-      <svg className="pencil" viewBox="0 0 36 36" strokeLinejoin="round">
-        <path
-          d="M2 34L5 23L25 3Q27 1 29 3L33 7Q35 9 33 11L13 31Z"
-          stroke="#fff7dc"
-          strokeWidth="3"
-        />
-        <g stroke="#161820" strokeWidth="1.5">
-          <path d="M2 34L5 23L25 3Q27 1 29 3L33 7Q35 9 33 11L13 31Z" fill="#ff642c" />
-          <path d="M5 23L2 34L13 31L12 27L9 27L9 24Z" fill="#fff2c8" />
-          <path d="M4 30L6 32L2 34Z" />
-          <path d="M22 6L30 14L27 17L19 9Z" fill="#fff4da" />
-          <path d="M10 26L23 13" />
-        </g>
       </svg>
       <div className="cue">
         <svg
@@ -210,7 +230,7 @@ export function Cursor() {
         <span className="meta" />
       </div>
       <div className="lens">
-        <div className="lens-image" />
+        <canvas className="lens-image" width={lensSize} height={lensSize} />
       </div>
     </div>
   );

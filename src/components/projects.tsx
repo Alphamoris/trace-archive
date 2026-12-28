@@ -80,13 +80,7 @@ export function Projects() {
           <div className="project-copy">
             <div className="meta">{work.field}</div>
             <h3>{work.title}</h3>
-            <p>
-              {work.illustration === "lungs"
-                ? "What detail survives when a filter moves across an image?"
-                : work.illustration === "signal"
-                  ? "What happens when a voice agent loses one of its three services?"
-                  : work.question}
-            </p>
+            <p className="outcome">{work.lead}</p>
             <details>
               <summary className="meta">
                 <span className="show-all">Engineering notes</span>
@@ -111,16 +105,13 @@ export function Projects() {
           key={work.name}
           id={work.illustration}
           index={i + 5}
-          question={work.question}
+          question={work.lead}
           title={work.title}
           field={work.field}
         >
           <ProjectNote work={work} />
         </SmallStudy>
       ))}
-      <p className="provenance">
-        Interactive illustrations use sample data. Performance figures are project-reported.
-      </p>
     </section>
   );
 }

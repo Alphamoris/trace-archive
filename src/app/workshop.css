@@ -16,8 +16,8 @@
 .viewfinder > :is(g, use) {
   transform-origin: 50% 50%;
   transition:
-    opacity 0.32s var(--ease),
-    transform 0.45s var(--ease);
+    opacity 0.2s var(--ease),
+    transform 0.26s var(--ease);
 }
 .viewfinder use,
 #projects:has(.project-index a:is(:hover, :focus-visible)) .viewfinder > g {

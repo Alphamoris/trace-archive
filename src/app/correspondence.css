@@ -78,7 +78,7 @@
   height: auto;
   aspect-ratio: 0.89;
   object-fit: cover;
-  animation: develop 0.6s var(--ease);
+  animation: develop 0.36s var(--ease);
 }
 @keyframes develop {
   from {
@@ -120,10 +120,10 @@
 .postbox:has(.travel-print:is(:hover, :focus-visible)) .cancel,
 .postmark:hover .cancel,
 .written .postmark .cancel {
-  animation: draw-plate 1.25s ease-out;
+  animation: draw-plate 0.7s ease-out;
 }
 .correspondence {
-  animation: read-card 0.48s var(--ease);
+  animation: read-card 0.26s var(--ease);
   overflow-wrap: anywhere;
 }
 @keyframes read-card {

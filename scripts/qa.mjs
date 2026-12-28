@@ -46,6 +46,66 @@ async function checkWidth(page, label) {
   if (spill.length) problems.push(label + " overflow " + JSON.stringify(spill));
 }
 
+// Advance the page clock without waiting through multiple sky cycles.
+async function checkLightCycle() {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  page.on("pageerror", (err) => problems.push(err.message));
+  await page.clock.install();
+  await page.goto(url);
+  const scene = page.locator(".scene");
+  const button = page.locator(".solar-disc");
+  await expect(button).toBeInViewport();
+  await expect(page.locator(".weather")).toBeVisible();
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
+
+  const advance = async (ms, phase) => {
+    await page.clock.fastForward(ms);
+    await expect(scene).toHaveAttribute("data-light", phase);
+  };
+  await advance(2_000, "Daylight");
+  for (const phase of ["Golden hour", "Sunset", "Moonlight", "Dawn", "Daylight"]) {
+    await advance(phase === "Golden hour" ? 3_100 : 5_000, phase);
+    await expect(scene).toHaveAttribute("data-automatic", "true");
+    await expect(scene.locator("[role=status]")).toBeEmpty();
+  }
+  await advance(3_000, "Daylight");
+  await button.press("End");
+  await expect(scene).not.toHaveAttribute("data-automatic");
+  await advance(4_000, "Moonlight");
+  await advance(1_000, "Dawn");
+
+  await page.keyboard.press("Control+k");
+  await expect(page.locator(".menu-dialog")).toBeVisible();
+  await advance(16_000, "Dawn");
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => window.scrollTo({ top: innerHeight * 2, behavior: "instant" }));
+  await expect(button).not.toBeInViewport();
+  await advance(18_000, "Dawn");
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(button).toBeInViewport();
+  await advance(4_000, "Dawn");
+  await advance(1_000, "Daylight");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".weather").last()).toBeHidden();
+  await advance(25_000, "Daylight");
+  await button.press("ArrowRight");
+  await advance(25_000, "Golden hour");
+  await button.press("ArrowLeft");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(page.locator(".weather")).toBeVisible();
+  const day = await button.boundingBox();
+  await page.mouse.move(day.x + day.width * 0.4, day.y + day.height * 0.27);
+  await page.mouse.down();
+  await advance(18_000, "Daylight");
+  await page.mouse.up();
+  await expect(scene).toHaveAttribute("data-light", "Golden hour");
+  await advance(4_000, "Golden hour");
+  await advance(1_000, "Sunset");
+  await page.close();
+  console.log("Checked automatic light cycle, manual override and pauses");
+}
+
 async function run(width, height, reduce) {
   const touch = width < 900;
   const context = await browser.newContext({
@@ -97,6 +157,15 @@ async function run(width, height, reduce) {
   await expect(by("h1")).toHaveAccessibleName("Dhanush Kumar S");
   await expect(by("header .brand")).toHaveText("Alphamoris");
   await expect(by("main h2")).toHaveCount(6);
+  if (!touch) {
+    for (const file of ["favicon.ico", "icon.svg", "apple-icon.png"]) {
+      const icon = by(`head link[rel$="icon"][href^="/${file}"]`);
+      const href = await icon.getAttribute("href");
+      const response = await page.request.get(new URL(href, url).href);
+      expect(response.ok()).toBe(true);
+      expect((await response.body()).equals(await readFile("src/app/" + file))).toBe(true);
+    }
+  }
   expect(await by("main > section[id]").evaluateAll((nodes) => nodes.map((n) => n.id))).toEqual([
     "origin",
     ...chapterIds,
@@ -140,46 +209,91 @@ async function run(width, height, reduce) {
   const scene = by(".scene");
   await expect(by(".cover input")).toHaveCount(0);
   await expect(scene).toHaveAttribute("data-light", "Daylight");
-  await expect(by(".landscape img")).toBeVisible();
+  const landscapeFilters = () =>
+    by(".terrain img, .refuge").evaluateAll((nodes) =>
+      nodes.map((el) => getComputedStyle(el).filter),
+    );
+  const lighting = [await landscapeFilters()];
+  await expect(by(".landscape > img")).toBeVisible();
   await expect(field).toBeInViewport();
+  await expect(by(".weather")).toHaveCSS("pointer-events", "none");
+  await expect(by(".weather")).toHaveCSS("display", reduce ? "none" : "block");
+  await expect(by(".landscape .lightning")).toHaveCount(0);
+  await expect(by("#contact .bolt")).toHaveCount(0);
+  const sun = by(".solar-orb"),
+    moon = by(".lunar-orb");
+  const topOf = async (el) => (await el.boundingBox()).y;
+  const dayY = await topOf(sun);
+  const belowRidge = await topOf(moon);
+  expect(belowRidge).toBeGreaterThan(dayY);
+  await expect(moon).toHaveCSS("opacity", "0");
+  await expect(by(".solar-note, header .local-time, #contact footer")).toHaveCount(0);
+  await expect(by("header")).not.toContainText(/\bIST\b/);
+  await expect(by("#projects")).not.toContainText(
+    /Interactive illustrations use sample data|project-reported/i,
+  );
+  await expect(by("#contact")).not.toContainText(/©|back to top/i);
   const rect = await field.boundingBox();
   const position = { x: rect.width * 0.4, y: rect.height * 0.27 };
   if (!touch) {
     await by(".contents a").first().hover();
     await expect(cursor).toHaveCSS("display", "block");
     await expect(cursor).toHaveAttribute("data-mode", "jump");
-    await by("h1").hover({ position: { x: 129, y: 65 } });
-    await expect(cursor).toHaveAttribute("data-mode", "ink");
-    await page.waitForTimeout(250);
-    await expect(by(".pencil")).toBeVisible();
-    await shot("ink");
-    const rock = await by(".landscape img").boundingBox();
+    const name = by(".identity h1");
+    const period = name.locator("i");
+    const bounds = await name.boundingBox();
+    await name.hover({ position: { x: 129, y: 65 } });
+    await expect(cursor).toHaveAttribute("data-mode", "point");
+    await expect(name).toHaveCSS("background-clip", "text");
+    await expect(period).toHaveCSS("border-radius", "50%");
+    const positionX = () => name.evaluate((el) => getComputedStyle(el).backgroundPositionX);
+    const first = await positionX();
+    await name.hover({ position: { x: 390, y: 90 } });
+    await expect.poll(positionX).not.toBe(first);
+    await page.waitForTimeout(350);
+    expect(await name.boundingBox()).toEqual(bounds);
+    await shot("sunlight");
+    const rock = await by(".landscape > img").boundingBox();
     await page.mouse.move(rock.x + rock.width * 0.68, rock.y + rock.height * 0.799);
     await expect(cursor).toHaveAttribute("data-mode", "lens");
+    await expect(period).toHaveCSS("border-radius", "0px");
     await page.waitForTimeout(300);
     await shot("lens");
-    if (width === 1440) {
-      await expect(by(".solar-note")).toHaveCSS("opacity", "1", { timeout: 6000 });
-      await expect(by(".solar-note")).toContainText("Golden hour");
-    }
     await field.hover({ position });
     await expect(cursor).toHaveAttribute("data-mode", "light");
+    await expect(cursor.locator(".cue span")).toHaveText("Click me");
+    expect(await field.evaluate((el) => getComputedStyle(el, "::after").content)).toBe("none");
     await page.waitForTimeout(360);
     await shot("cursor");
     await field.click({ position });
   } else await field.tap({ position });
   await expect(scene).toHaveAttribute("data-light", "Golden hour");
+  lighting.push(await landscapeFilters());
   await field.press("Enter");
   await expect(scene).toHaveAttribute("data-light", "Sunset");
-  await expect(by(".solar-note")).toContainText("Moonlight");
+  await expect(by(".landscape .lightning")).toHaveCSS("pointer-events", "none");
+  await expect(by(".landscape .bolt")).toHaveCount(reduce ? 0 : 1);
+  lighting.push(await landscapeFilters());
   await field.press("End");
-  await expect(by(".solar-note")).toContainText("Dawn");
-  await expect(field).toHaveAccessibleName(/Moonlight.*Time for me to rise.*Dawn/);
+  await expect(field).toHaveAccessibleName("Change mountain light, currently Moonlight.");
   await expect(scene).toHaveAttribute("data-light", "Moonlight");
-  await page.waitForTimeout(260);
+  await expect(by(".landscape .lightning")).toHaveCount(0);
+  if (!reduce) {
+    await expect.poll(() => topOf(sun)).toBeGreaterThan(dayY + rect.height * 0.25);
+    await expect.poll(() => topOf(moon)).toBeLessThan(belowRidge - rect.height * 0.1);
+  }
+  await expect(sun).toHaveCSS("opacity", "0");
+  await expect(moon).toHaveCSS("opacity", "1");
+  await expect.poll(() => topOf(moon)).toBeCloseTo(dayY, 0);
+  expect(await topOf(sun)).toBeGreaterThan(dayY + rect.height * 0.7);
+  if (!reduce) await page.waitForTimeout(350);
   await shot("moonlight");
+  lighting.push(await landscapeFilters());
   if (width === 390) await audit(page, "night");
   await field.press("Home");
+  await expect(scene).toHaveAttribute("data-light", "Dawn");
+  lighting.push(await landscapeFilters());
+  for (const index of [0, 1]) expect(new Set(lighting.map((pair) => pair[index])).size).toBe(5);
   await field.press("ArrowRight");
   await expect(scene).toHaveAttribute("data-light", "Daylight");
   await swipeRight(await field.boundingBox());
@@ -239,15 +353,78 @@ async function run(width, height, reduce) {
     await expect(page).toHaveURL(url + "/#" + id);
     await expect(by("#" + id + "-title")).toBeInViewport();
   }
-  await activate(by(".top-link"));
+  await activate(by("header .brand"));
   await expect(by("h1")).toBeInViewport();
   await activate(by(".contents a").first());
   await expect(by("#experience-title")).toBeInViewport();
+  await expect(by(".ascent")).toBeVisible();
+  await expect(by(".ascent")).not.toHaveAttribute("aria-valuenow", "0");
+  const earlyCarriage = await by(".carriage").getAttribute("transform");
   await expect(by(".roles > li")).toHaveCount(9);
   await expect(by(".role-story li")).toHaveCount(18);
   await expect(by(".role-story a")).toHaveCount(0);
   const waypoints = by(".terrain button");
   await expect(waypoints).toHaveCount(9);
+  await expect(by(".terrain img")).toHaveAttribute("src", "/headwaters.webp");
+  await by(".terrain").evaluate((el) =>
+    el.scrollIntoView({ block: "center", behavior: "instant" }),
+  );
+  const foam = () =>
+    by(".terrain canvas").evaluate((el) => {
+      const pixels = el.getContext("2d").getImageData(0, 0, el.width, el.height).data;
+      let sum = 0;
+      for (let i = 3; i < pixels.length; i += 4) sum += pixels[i];
+      return sum;
+    });
+  expect(await foam()).toBe(0);
+  if (!touch) {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect.poll(foam).toBeGreaterThan(0);
+    const frame = await foam();
+    await expect.poll(foam).not.toBe(frame);
+    // These probes use the waypoint grid. Check upstream, both bends, the pool and the rapids.
+    const mask = await by(".terrain canvas").evaluate((el) => {
+      const { width, height } = el;
+      const pixels = el.getContext("2d").getImageData(0, 0, width, height).data;
+      const alpha = ([x, y]) => pixels[4 * ((y - (width - height)) * width + x) + 3];
+      return {
+        rocks: [
+          [126, 426],
+          [146, 420],
+          [182, 477],
+          [349, 516],
+          [209, 601],
+          [373, 567],
+        ].map(alpha),
+        river: [
+          [204, 322],
+          [458, 365],
+          [163, 443],
+          [375, 480],
+          [460, 494],
+          [370, 532],
+          [309, 576],
+          [430, 520],
+        ].map(alpha),
+      };
+    });
+    expect(Math.max(...mask.rocks)).toBe(0);
+    expect(Math.min(...mask.river)).toBeGreaterThan(100);
+    await waypoints.nth(4).hover();
+    await expect(by(".roles [data-current=true] h3")).toHaveText("SOLIEUM");
+    await expect(by(".precision")).toHaveAttribute("data-river", "");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect.poll(foam).toBe(0);
+  }
+  for (let i = 8; i > 0; i--) {
+    await expect(waypoints.nth(i)).toHaveAccessibleName(new RegExp("^" + (i + 1) + "[.] Show "));
+    await activate(waypoints.nth(i));
+    const row = by(".roles > li").nth(i);
+    await expect(row.locator("details")).toHaveAttribute("open", "");
+    await expect(waypoints.nth(i)).toHaveAttribute("aria-current", "true");
+    await expect(by(".relief figcaption b")).toHaveText(await row.locator("h3").innerText());
+    await activate(row.locator("summary"));
+  }
   await activate(waypoints.first());
   await expect(by(".role-story").first()).toBeVisible();
   await by(".terrain img").evaluate((el) => el.decode());
@@ -266,24 +443,32 @@ async function run(width, height, reduce) {
   await expect(by(".role-story:visible")).toHaveCount(8);
   await expect(by(".roles details").first()).toHaveAttribute("open", "");
   await shot("roles");
+  await expect(by(".feature .outcome")).toHaveCount(4);
+  for (const lead of await by(".feature .outcome").all()) {
+    await expect(lead).toBeVisible();
+    await expect(lead).toHaveText(/\.$/);
+  }
+  const brihat = by("#brihat details");
+  const reference = by('#guestbook a[href="#brihat"]');
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await activate(brihat.locator("summary"));
+    await expect(brihat).not.toHaveAttribute("open", "");
+    await activate(reference);
+    await expect(brihat).toHaveAttribute("open", "");
+    await expect(brihat.locator("summary")).toBeInViewport();
+    await expect(waypoints.nth(3)).toHaveAttribute("aria-current", "true");
+    await expect(by(".relief figcaption b")).toHaveText("BRIHAT INFO TECH");
+  }
+  await shot("recommendation");
   const chips = by(".provider");
   await expect(chips).toHaveCount(9);
   await expect(chips.first()).toHaveAccessibleName("5 AWS credentials");
   const title = by(".card-face h4");
-  await expect(title).toContainText("Solutions Architect");
-  const stack = by(".stacked");
+  await expect(title).toHaveCount(5);
+  await expect(title.first()).toContainText("Solutions Architect");
   await by(".table-felt").evaluate((el) => el.scrollIntoView({ block: "center" }));
-  await by(".card-face img").evaluate((el) => el.decode());
+  await by(".card-face img").evaluateAll((nodes) => Promise.all(nodes.map((el) => el.decode())));
   await shot("table");
-  // The card must keep its own bounds even when tilt transforms are disabled.
-  const face = await by(".card-face").boundingBox();
-  expect(face.y + face.height).toBeLessThan((await by(".turn-card").boundingBox()).y);
-  await swipeRight(await stack.boundingBox());
-  await expect(by(".turn-card")).toContainText("5 / 5");
-  const nextCard = by(".turn-card button").last();
-
-  await activate(nextCard);
-  await expect(title).toContainText("Solutions Architect");
   if (!touch) {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     const cue = async (target, mode) => {
@@ -293,10 +478,7 @@ async function run(width, height, reduce) {
     };
     await cue(chips.first(), "deal");
     await cue(by(".shuffle"), "shuffle");
-    await cue(stack, "swipe");
-    await expect(stack).toHaveCSS("cursor", "none");
-    await cue(by(".card-face a"), "external");
-    await cue(nextCard, "next");
+    await cue(by(".card-face a").first(), "external");
     await page.emulateMedia({ reducedMotion: "reduce" });
   }
   const titles = new Set();
@@ -304,14 +486,16 @@ async function run(width, height, reduce) {
     if (i) await activate(chip);
     await expect(chip).toHaveAttribute("aria-pressed", "true");
     const count = Number(await chip.locator("b").textContent());
-    if (count === 1) await expect(nextCard).toBeDisabled();
-    for (let n = 0; n < count; n++) {
-      if (n) await activate(nextCard);
-      const text = await title.innerText();
+    await expect(title).toHaveCount(count);
+    for (const label of await title.all()) {
+      await expect(label).toBeVisible();
+      const text = await label.innerText();
       titles.add(text);
-      const extra = await by(".card-face").evaluate((el) => el.scrollHeight - el.clientHeight);
-      if (extra > 1) problems.push(width + " card overflow " + text + " " + extra);
+      const overflow = await label.evaluate((el) => el.scrollWidth - el.clientWidth);
+      if (overflow > 1) problems.push(width + " title overflow " + text + " " + overflow);
     }
+    await expect(by(".card-face .verify")).toHaveCount(i === 7 ? 0 : count);
+    await checkWidth(page, width + " provider " + i);
   }
   expect(titles.size).toEqual(22);
   await activate(chips.nth(7));
@@ -321,16 +505,24 @@ async function run(width, height, reduce) {
   await activate(by(".catalogue summary"));
   await expect(by(".records-list li")).toHaveCount(22);
   await expect(by(".records-list a")).toHaveCount(21);
-  await by(".album").scrollIntoViewIfNeeded();
-  await by(".album img").evaluateAll((nodes) => Promise.all(nodes.map((n) => n.decode())));
-  await by(".album-photos").evaluate((el) => el.scrollIntoView({ block: "center" }));
-  const photo = await by(".album-photos").boundingBox();
-  const center = [photo.x + photo.width / 2, photo.y + photo.height / 2];
-  if (touch) await page.touchscreen.tap(...center);
-  else await page.mouse.click(...center);
-  await expect(by(".album img").last()).toHaveAttribute("aria-hidden", "false");
-  await activate(by(".album button"));
-  await expect(by(".album img").first()).toHaveAttribute("aria-hidden", "false");
+  await by(".journal").evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await by(".album img").evaluateAll((nodes) => Promise.all(nodes.map((el) => el.decode())));
+  await shot("album");
+  const stories = by(".journal-entry");
+  const thumbs = by(".filmstrip button");
+  await expect(stories).toHaveCount(4);
+  await expect(thumbs).toHaveCount(4);
+  for (let i = 0; i < 4; i++) {
+    if (i === 1) await activate(by(".album-photos"));
+    else if (i === 2) await activate(thumbs.nth(i));
+    else await activate(stories.nth(i));
+    await expect(stories.nth(i)).toHaveAttribute("aria-expanded", "true");
+    await expect(by(".journal-row p:visible")).toHaveCount(1);
+    await expect(thumbs.nth(i)).toHaveAttribute("aria-pressed", "true");
+    await expect(by(".album-photos img").nth(i)).toHaveAttribute("aria-hidden", "false");
+  }
+  await activate(by(".album-photos"));
+  await expect(stories.first()).toHaveAttribute("aria-expanded", "true");
   if (!touch) {
     await by("#projects").evaluate((el) => el.scrollIntoView());
     await by(".project-index a").first().hover();
@@ -441,27 +633,30 @@ async function run(width, height, reduce) {
   await expect(by(".project-links a[href^='https://github.com/']")).toHaveCount(7);
   await expect(by(".project-links a[href^='https://eco-circuit.vercel.app']")).toHaveCount(1);
   await expect(by(".channels a")).toHaveCount(5);
-  await page.evaluate(() =>
-    Object.defineProperty(navigator, "clipboard", {
-      value: { writeText: async (value) => (window.testAddress = value) },
-    }),
-  );
   await by("#contact").evaluate((el) => el.scrollIntoView({ block: "end", behavior: "instant" }));
   await by(".refuge").evaluate((el) => el.decode());
   if (!touch) {
     await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect(by("#contact .bolt")).toHaveCount(1);
+    await expect(by(".landscape .bolt")).toHaveCount(0);
     await by(".cabin").hover();
     await expect(cursor).toHaveAttribute("data-mode", "email");
     await page.waitForTimeout(450);
   }
+  await expect(by(".ascent")).toHaveAttribute("aria-valuenow", "100");
+  await expect(by(".carriage")).not.toHaveAttribute("transform", earlyCarriage);
+  await expect(by(".refuge-stars")).toBeInViewport();
+  await expect(by(".refuge-stars canvas")).toHaveCount(2);
   await shot("refuge");
   if (!touch) await page.emulateMedia({ reducedMotion: "reduce" });
-  await activate(by(".copy-email"));
-  await expect(by(".copy-email")).toContainText("Email copied");
-  expect(await page.evaluate(() => window.testAddress)).toBe(
-    await by(".reach a").last().textContent(),
-  );
-  await expect(by(".reach a[href^='mailto:']")).toHaveCount(2);
+  await expect(by(".discharge")).toHaveCount(0);
+  await expect(by("#contact")).not.toContainText(/copy email/i);
+  const emailLinks = by(".reach a[href^='mailto:']");
+  await expect(emailLinks).toHaveCount(2);
+  const address = await emailLinks.last().innerText();
+  expect(address).toContain("@");
+  for (const link of await emailLinks.all())
+    await expect(link).toHaveAttribute("href", "mailto:" + address);
   expect(
     await by("a[href^='#']").evaluateAll((links) =>
       links.every((a) => document.getElementById(a.hash.slice(1))),
@@ -502,6 +697,12 @@ async function run(width, height, reduce) {
   await expect(by("textarea")).toHaveValue("");
   await page.keyboard.press("Escape");
   await expect(sign).toBeFocused();
+  await activate(reference);
+  await expect(page).toHaveURL(url + "/#brihat");
+  await page.reload();
+  await expect(brihat).toHaveAttribute("open", "");
+  await expect(brihat.locator("summary")).toBeInViewport();
+  await expect(waypoints.nth(3)).toHaveAttribute("aria-current", "true");
   await context.close();
   console.log("Checked", width);
 }
@@ -520,6 +721,7 @@ try {
   }
   browser = await chromium.launch();
   console.log("Chromium", browser.version());
+  await checkLightCycle();
   for (const dimensions of [
     [1440, 900, false],
     [390, 844, false],

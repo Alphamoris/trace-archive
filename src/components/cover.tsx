@@ -1,22 +1,10 @@
-import Image from "next/image";
 import { chapters } from "@/content/chapters";
 import { Landscape } from "./landscape";
 
 export function Cover() {
   return (
     <section className="cover" id="origin" aria-label="Introduction">
-      <Landscape
-        artwork={
-          <Image
-            alt=""
-            src="/ascent.webp"
-            fill
-            preload
-            sizes="(max-width: 700px) 220vw, (max-aspect-ratio: 1/1) 155vw, 115vw"
-            quality={86}
-          />
-        }
-      >
+      <Landscape>
         <p className="meta">
           <i className="slashes" /> Software Engineer
         </p>

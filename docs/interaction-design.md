@@ -6,19 +6,29 @@ The first screen has three jobs. It identifies Dhanush Kumar S, describes his en
 
 [Codrops’ cursor studies](https://tympanus.net/codrops/2019/01/31/custom-cursor-effects/) explore changing the cursor around targets. Here the small tip always stays at the physical click point. Only the adjacent symbol moves to avoid a screen edge. A plus or minus indicates the next action on a disclosure. An outbound arrow, an envelope, a camera or a pair of cards previews what a click does.
 
-The cover has three specific responses. An orange pencil reveals the contours inside the name. A calibrated loupe enlarges details of the original landscape. The sun invites a change after 4.2 seconds in view. It also names the next setting on hover or keyboard focus, and identifies the current light while dragging. Clicking or tapping the sun cycles the five palettes. With keyboard focus on the sun, the arrow keys move between them and Home or End selects the first or last. The system pointer takes over in forms and dialogs. Touch, forced colours and reduced motion bypass the custom pointer.
+The cover has three specific responses. A band of light follows the pointer inside the name at the same angle as the three slashes. The period rounds into a small sun that matches the sky. A calibrated loupe enlarges details of the original landscape. Over the visible sun or moon, the cursor reads “Click me” and shows the current phase while dragging. Clicking or tapping advances one phase. With keyboard focus on the light control, the arrow keys move between them and Home or End selects the first or last. The selected light also changes the snow, river and cabin. A cable car in the fixed header follows the reader’s progress up a curved cable. Its position updates when a role or project opens. The system pointer takes over in forms and dialogs. Touch, forced colours and reduced motion bypass the custom pointer.
+
+## Weather on the ridges
+
+A traced outline of the original peaks masks the old sky. Two separate discs travel behind the rock, so the sun sets into the ridge and the moon rises from behind it. Snow and shadows change more slowly during the crossing into night. The outline also keeps the click target on the visible part of each disc. The cabin has a separate field of stars with a few brighter points that twinkle.
+
+The cover starts in daylight. Every five seconds, it moves on through golden hour, sunset, moonlight and dawn, then returns to daylight. Automatic changes take 1.1 seconds, or 1.54 seconds when the moon rises or sets. Manual changes take 0.6 or 0.84 seconds and restart the interval. Dragging, opening a dialog, scrolling away or hiding the tab pauses the cycle. Reduced motion and forced colours keep the control manual.
+
+Each setting has its own movement. At dawn the mist rises along the valley. Five birds bank, flap and glide through daylight. At golden hour the wind lifts snow from the summit. At sunset, thin clouds drift over the sun and lightning strikes the ridge. In moonlight, stars twinkle and a shooting star follows one of three paths.
+
+Each storm has three strike points. The first flash arrives about 1.45 seconds after sunset appears and 1.05 seconds after the refuge enters view. At sunset the gap between flashes varies from 7.8 to 11.8 seconds. At the refuge it varies from 6 to 10 seconds. Each path branches differently and the afterglow fades over the snow. Weather and river animations pause out of view or in a hidden tab. Reduced motion and forced colours disable them.
 
 ## Tracing a career
 
 The [San Rita case study](https://tympanus.net/codrops/2026/03/24/digital-craft-wild-soul-building-san-ritas-topographic-web-experience/) uses cartography to connect physical locations with an interface. This route represents the order of roles. It makes no claim about geography, seniority or company size.
 
-Nine waypoints sit on a hand-plotted path across an [original mountain engraving](artwork.md). An SVG draws the trail and its moving marker. Hover or focus a company to move the marker, or activate a waypoint to open its role. The ordinary list remains available for scanning, keyboard use and comparing jobs. Employer, title and dates stay visible. Two bullets explain the work on demand. Projects live in their own chapter. See the [content review](content-audit.md) for the six editable drafts.
+Nine numbered markers trace the [glacial river](artwork.md). The current splits around exposed rocks, slows in the broad pool and accelerates through the foreground rapids. With reduced motion, the active marker stays visible. Hover or focus a role to light up its marker, or choose a point to open its role. Each marker has a matching number in the list so colour is optional. The employer link in a postcard opens the corresponding role, focuses its heading and lights the same marker. A direct link such as `#brihat` works on a fresh visit.
+
+Employer, title and dates stay visible. Two bullets explain the work on demand. See the [content review](content-audit.md) for the six editable examples. Each featured project leads with a concrete outcome beside its demo. Implementation details remain in the expandable engineering notes.
 
 ## Dealing credentials
 
-The spade is a small print of the same summit. [BARGE’s chip design notes](https://www.barge.org/chips/reference/design-notes/) informed the edge markings and central number. The number counts records from that provider. The count and name stay legible without relying on colour. [Card stack studies](https://tympanus.net/codrops/2015/10/28/effect-ideas-for-card-stacks/) and [Eduard Bodak’s portfolio case study](https://tympanus.net/codrops/2025/07/29/built-to-move-a-closer-look-at-the-animations-behind-eduard-bodaks-portfolio/) informed the separation of the moving face from its backing cards and the shallow tilt on fine pointers.
-
-Choosing a provider deals its first record. Choosing the active provider again advances within its set. Shuffle changes provider. Every record remains reachable directly through the full list. The arrows provide an alternative to dragging, and the current record and position are announced together. The user chooses when to advance. See the W3C guidance on [drag alternatives](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html) and [carousel controls](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/).
+The spade is a small print of the same summit. [BARGE’s chip design notes](https://www.barge.org/chips/reference/design-notes/) informed the edge markings and central number. The number counts records from that provider. The count and name stay legible without relying on colour. The [W3C carousel guide](https://www.w3.org/WAI/tutorials/carousels/) highlights the risk of visitors missing items. Each provider chip reveals the entire set together. AWS and Microsoft each deal five face-up cards, Rubrik deals four and smaller sets have room for wider prints. At narrow widths, the same records form a vertical list with a thumbnail and a direct link. Shuffle switches providers. The full list keeps every record available for comparison.
 
 ### Why AWS and Microsoft appear first
 
@@ -27,10 +37,14 @@ The order reflects the backend, cloud and AI focus of this portfolio. The [found
 | Display order | Editorial reasoning |
 | --- | --- |
 | AWS, Microsoft | The first card covers cloud architecture. [AWS](https://aws.amazon.com/certification/certified-solutions-architect-professional/) recommends at least two years designing and implementing solutions for that professional exam. [Microsoft’s cybersecurity architect credential](https://learn.microsoft.com/en-gb/credentials/certifications/cybersecurity-architect-expert/) has an associate certification prerequisite. Both sets also include AI records. |
-| Palantir, MongoDB, Rubrik | The next group covers [AI and application engineering](https://community.palantir.com/t/palantir-certifications-are-getting-a-refresh-with-a-brand-new-ai-engineer-exam-launching-3-august/7022), [database administration](https://learn.mongodb.com/courses/database-administrator-certification-exam) and the supplied cloud resilience records. |
+| Rubrik, Palantir, MongoDB | The next group covers [AI and application engineering](https://community.palantir.com/t/palantir-certifications-are-getting-a-refresh-with-a-brand-new-ai-engineer-exam-launching-3-august/7022), [database administration](https://learn.mongodb.com/courses/database-administrator-certification-exam) and the supplied cloud resilience records. |
 | Meta, Coursera, Postman, McKinsey.org | These single records broaden the story to full-stack development, AI foundations, API training and professional development. The Postman verification URL needs replacing. |
 
 This ordering is an editorial decision. Neither the research nor the browser checks establish that the owner earned any credential. The issuer order and colours are in [catalogue.tsx](../src/components/catalogue.tsx). Counts derive from the source data.
+
+## Beyond Code
+
+The [Dondre Green portfolio case study](https://tympanus.net/codrops/2025/01/07/case-study-dondre-green/) inspired the use of a photographic index alongside a larger image. Here, the strip stays visible beside four short stories. Choosing a title or a numbered frame opens the same entry, and selecting the large print turns the page. The reader sets the pace. A football play runs across the heading, connecting the journal to its first story.
 
 ## Moving illustrations and correspondence
 

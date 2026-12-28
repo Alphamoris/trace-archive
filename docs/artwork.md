@@ -1,6 +1,8 @@
 # Artwork
 
-The cover is an original illustration made with the built-in image generation tool, served from `public/ascent.webp`. The fictional climber is a scale reference. The Pegasus logo comes from the owner's `public/pegasus1.jpg`. An SVG filter maps the mountain values to five palettes and isolates the orange sun and jacket. The cursor, project marks, trail markers and postmarks are original SVG code. The vision study builds a synthetic grayscale image in Canvas and computes each filter locally. No images from the old portfolio are used.
+The cover is an original illustration made with the built-in image generation tool, served from `public/ascent.webp`. The fictional climber is a scale reference. The Pegasus logo comes from the owner's `public/pegasus1.jpg`. An SVG clip follows the ridge so the original sky and sun give way to a moving sun and moon. An SVG filter maps the mountain to five palettes and preserves the hiker’s jacket. The cursor, project marks, trail markers and postmarks are original SVG code. The vision study builds a synthetic grayscale image in Canvas and computes each filter locally. No images from the old portfolio are used.
+
+The tab icon preserves the original Pegasus from `public/pegasus1.jpg`, including its proportions and navy background. A square viewport trims only excess background, leaving both wings and the tail intact. Run `node scripts/icons.mjs` after replacing the source to rebuild the self-contained `src/app/icon.svg`, the 16, 32, 48 and 64 pixel ICO entries and the 180 pixel Apple touch icon.
 
 ## Cover prompt
 
@@ -8,11 +10,11 @@ Stylized concept. A fine-art panoramic mountainscape, ultra wide 2.15:1 aspect, 
 
 ## Beyond Code
 
-The owner supplied the event photographs. The album uses `public/por4.jpg` at the hackathon memory wall and `public/por5.jpg` beside the illuminated sign. Captions describe the photographs without implying an employment relationship. A small football play beside the title responds to focus and hover on the album. In Projects, the heading reuses the mark of the highlighted study in a viewfinder.
+The owner supplied the event photographs. The album uses `public/por4.jpg` at the hackathon memory wall, `public/por5.jpg` beside the illuminated sign and `public/profile.jpg` at the lectern. Captions describe the photographs without implying an employment relationship. A small football play beside the title responds to focus and hover on the album. In Projects, the heading reuses the mark of the highlighted study in a viewfinder.
 
 ## Playing card
 
-The built-in image generator produced the spade artwork for `public/summit-ace.webp`. An engraved summit, tiny hiker and vermilion sun echo the cover. The court markings, provider, title, dates and links are separate HTML. The card backs and nine sets of chips are CSS.
+The built-in image generator produced the spade artwork for `public/summit-ace.webp`. An engraved summit, tiny hiker and vermilion sun echo the cover. The court markings, provider, title, dates and links are separate HTML. Four more suits frame the lake, railway, gondola and ridgeline prints with SVG cutouts. The nine sets of chips use CSS.
 
 ## Night at the refuge
 
@@ -20,7 +22,7 @@ The built-in image generator produced the night landscape in `public/refuge.webp
 
 ## Experience and Feedback illustrations
 
-The built-in image generator produced the original artwork for [the ridge](../public/ridgeline.webp) and the three postcard prints [Gondola](../public/gondola.webp), [Lake](../public/lake.webp) and [Rail](../public/rail.webp). The ridge uses a separate interactive SVG overlay. The postcard sheet was split into three WebP files. The postal cancellation and type are separate UI elements.
+The built-in image generator produced the original artwork for [the ridge](../public/ridgeline.webp) and the three postcard prints [Gondola](../public/gondola.webp), [Lake](../public/lake.webp) and [Rail](../public/rail.webp). The ridge was the source for the new river scene. The postcard sheet was split into three WebP files. The postal cancellation and type are separate UI elements.
 
 ### Ridge prompt
 
@@ -29,3 +31,17 @@ An isolated, strikingly realistic Himalayan mountain massif as a finely detailed
 ### Postcard prompt
 
 Create a production art asset sheet, a triptych in a wide 2:1 landscape canvas. EXACTLY THREE equal-width tall panels side by side edge to edge, each is a complete 2:3 portrait full bleed travel poster illustration, touching at 1/3 and 2/3 of the width. No gutters, no border, no typography of any kind. A set of three gorgeous premium midcentury alpine travel postcard illustrations of the Himalayas, limited palette of vivid vermilion, rich midnight navy, parchment ivory and dusty teal with tactile fine stippled ink texture and slight risograph grain. Strong graphic silhouettes, sharply articulated snowy rocky peaks. Designed like beautiful vintage Swiss rail posters, mature and atmospheric. LEFT THIRD: a small vermilion-red alpine cable car suspended high above a sunlit glacier, huge jagged snowy mountain behind it, ivory sky, foothills with dark pines at bottom. CENTER THIRD: evening alpenglow orange sky, a small tent glowing warm vermilion by a quiet turquoise mirror lake, rocky shore and enormous navy cliff and reflection. RIGHT THIRD: rich dark navy starry night sky with a golden crescent moon, icy blue snow peaks, a tiny mountain railway with orange-lit windows crossing a dark arched viaduct in the lower third. Each panel is independent. Absolutely no writing, letters, numbers, graphic icons, frames, watermarks or mockups anywhere.
+
+## River below the glacier
+
+The built-in image generator edited [the original ridge](../public/ridgeline.webp) into [Headwaters](../public/headwaters.webp), exported as a 1254 × 1254 WebP. The numbers and ripples are interactive elements. The animated water and buttons use the same 640-unit grid. The canvas samples the original river's light along sixteen curved paths. A colour mask protects the banks and rocks. The flow bends around six boulders and carries bright crests faster through the rapids. If you replace the image, update the paths and rocks in `src/components/current.tsx` and the test points in `scripts/qa.mjs`.
+
+### Generation prompt
+
+Use case: precise-object-edit. Edit the attached ridgeline, an alpine print used in a professional portfolio. Create one complete realistic landscape artwork in a slightly taller composition, nearly square (width/height 1:1). Preserve the recognizable steep, bright snowy Himalayan pyramid with black shadow crags, the steel engraving fine detail and pure BLACK sky. Pull the camera back and up to see down into its valley. Keep the mountain as the upper 42 percent of the image with the apex near x 58%, y 5%. Below and in front of this great peak, create a long, beautifully visible winding river of glacier meltwater, flowing TOWARDS THE VIEWER from a rocky glacial gap just beneath the mountain at y=36% all the way down to the bottom edge. The main subject is this dramatically sinuous cold clear blue-turquoise alpine river, the one natural source of colour against the near monochrome charcoal and silver icy mountaintops and glacial moraine. High angle aerial perspective over the valley. It should be very easy to follow the whole course of this river with the eye. Give it three generous, irregular, sweeping S-bends spanning most of the middle two thirds of the canvas. Start narrow in the distance, bend left, curve right, back left, then right and then to the lower centre foreground, gradually widening with perspective. Asymmetry, natural erosion and gravity. It flows through small rocky rapids, deeper reflective turquoise pools and past scattered dark angular boulders and gravel shoals. Delicate white foam curls around real wet rocks, tiny ripples in the streaming water. No obstacles occluding the river. Deep dimensional side-light on white snow, realistic detailed topography. A photoreal landscape with vintage expedition print texture. Keep the far left and far right edges fading into pure black shadow as in the input, plus the black empty sky above the sharp silhouette. No human intervention, no people, no trees or buildings, no UI, no paths or roads, no graphics, no markers, no labels, no letters, no border, no orange, no neon glow.
+
+## Football print
+
+Created with the built-in image generation tool in generate mode. Saved the illustration as [football.webp](../public/football.webp) for the first Beyond Code story. The player is fictional. The three photographs in the other stories come from the owner.
+
+Use case: illustration-story. A full-bleed landscape 3:2 editorial illustration for an alpine field journal. A single anonymous athletic young adult South Asian male footballer seen from behind in a dynamic mid-stride run towards a black and white football on a real football pitch above a mountain valley, small distant goal posts with fine nets. Player is in the middle third of the image and approximately half the image height. Burnt vermilion unbranded jersey, black shorts, dark socks, boots, no text. Low view from pitch, dramatic diagonals from white field lines through rich deep teal grass. Enormous distant craggy snow-capped mountains and dark pines, late amber sunlight, peach and parchment sky. Beautiful sophisticated 1930s Swiss travel poster meets sports editorial linocut print. Highly detailed fine engraved shadows, distressed paper grain, realistic anatomy, restrained warm antique inks and striking contrast, premium graphic composition. No border, no text, no lettering, no watermark, no flags, no signage. No real person or team likeness. Full bleed to edges.

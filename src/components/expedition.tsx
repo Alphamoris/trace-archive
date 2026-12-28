@@ -1,95 +1,97 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type ReactNode } from "react";
+import { Children, useEffect, useRef, useState, type ReactNode } from "react";
+import { Current } from "./current";
 
-// Locations in the 600 × 480 engraving, following the snowfields up to the summit.
-const trail = [
-  [364, 50],
-  [315, 100],
-  [252, 143],
-  [345, 174],
-  [280, 224],
-  [203, 263],
-  [274, 306],
-  [188, 347],
-  [116, 397],
+// Positions on the same 640 × 640 grid as the currents. From the glacier to the falls.
+const bends = [
+  [345, 294],
+  [202, 321],
+  [289, 339],
+  [464, 370],
+  [232, 406],
+  [128, 443],
+  [315, 480],
+  [459, 515],
+  [273, 589],
 ];
-const line = trail
-  .map(([x, y], i) => {
-    if (!i) return "M" + x + " " + y;
-    const [fromX, fromY] = trail[i - 1];
-    const dx = x - fromX;
-    const dy = y - fromY;
-    return `l${dx * 0.39} ${dy * 0.25} ${dx * 0.22} ${dy * 0.45} L${x} ${y}`;
-  })
-  .join(" ");
 
 export function Expedition({
   stops,
   children,
 }: {
-  stops: { company: string; location: string }[];
+  stops: { id: string; company: string; location: string }[];
   children: ReactNode;
 }) {
   const [active, setActive] = useState(0);
   const list = useRef<HTMLOListElement>(null);
   const current = stops[active];
-  const [x, y] = trail[active] ?? trail[0];
-  function visit(index: number) {
+
+  function visit(index: number, fromLink = false) {
     const role = list.current?.children[index]?.querySelector("details");
     if (!role) return;
     role.open = true;
     role.querySelector("summary")?.focus({ preventScroll: true });
-    role.scrollIntoView({ block: "nearest" });
+    role.scrollIntoView({ block: fromLink ? "center" : "nearest" });
     setActive(index);
   }
-  function locate(target: EventTarget) {
-    if (!(target instanceof Element)) return;
-    const index = target.closest<HTMLElement>("[data-stop]")?.dataset.stop;
-    if (index !== undefined) setActive(Number(index));
-  }
+
+  useEffect(() => {
+    const follow = () => {
+      const index = stops.findIndex(({ id }) => id === location.hash.slice(1));
+      if (index >= 0) visit(index, true);
+    };
+    // A second visit to the same fragment doesn't dispatch hashchange.
+    const repeat = (event: MouseEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return;
+      const link =
+        event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href^="#"]');
+      if (link && link.hash === location.hash && stops.some(({ id }) => "#" + id === link.hash)) {
+        event.preventDefault();
+        follow();
+      }
+    };
+    follow();
+    window.addEventListener("hashchange", follow);
+    document.addEventListener("click", repeat);
+    return () => {
+      window.removeEventListener("hashchange", follow);
+      document.removeEventListener("click", repeat);
+    };
+  }, [stops]);
+
   return (
     <div className="career">
       <figure className="relief" aria-label="Work history by role">
         <div className="terrain">
-          <Image alt="" width={1402} height={1122} src="/ridgeline.webp" unoptimized />
-          <svg viewBox="0 0 600 480" fill="none" aria-hidden="true">
-            <path
-              d={line}
-              stroke="#101821"
-              strokeWidth="7"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-            />
-            <path
-              d={line}
-              className="trail"
-              stroke="#ff9560"
-              strokeDasharray="4 5"
-              strokeWidth="3.2"
-              strokeLinecap="round"
-            />
-            <g className="beacon" style={{ transform: "translate(" + x + "px," + y + "px)" }}>
-              <circle r="32" fill="#ff612a" opacity=".28" />
-              <circle key={active} className="pulse" r="16" stroke="#fff4ca" strokeWidth="2" />
-              <circle r="22" stroke="#ff814c" strokeWidth="1.5" />
-            </g>
-          </svg>
-          {trail.map(
+          <Image alt="" width={1254} height={1254} src="/headwaters.webp" unoptimized />
+          <Current />
+          {bends.map(
             ([cx, cy], index) =>
               stops[index] && (
                 <button
-                  key={index}
+                  key={stops[index].id}
                   data-cue="open"
                   type="button"
-                  style={{ left: (100 * cx) / 600 + "%", top: (100 * cy) / 480 + "%" }}
-                  aria-label={"Show " + stops[index].company + " role"}
+                  style={{ left: (100 * cx) / 640 + "%", top: (100 * cy) / 640 + "%" }}
+                  aria-label={index + 1 + ". Show " + stops[index].company + " role"}
+                  aria-controls={stops[index].id}
+                  aria-current={index === active ? "true" : undefined}
                   data-current={index === active}
                   onMouseEnter={() => setActive(index)}
                   onFocus={() => setActive(index)}
                   onClick={() => visit(index)}
-                />
+                >
+                  <span>{index + 1}</span>
+                </button>
               ),
           )}
         </div>
@@ -101,14 +103,18 @@ export function Expedition({
           <span>{current.location}</span>
         </figcaption>
       </figure>
-      <ol
-        className="roles"
-        ref={list}
-        onPointerOver={(e) => locate(e.target)}
-        onFocus={(e) => locate(e.target)}
-        onClick={(e) => locate(e.target)}
-      >
-        {children}
+      <ol className="roles" ref={list}>
+        {Children.map(children, (role, index) => (
+          <li
+            id={stops[index].id}
+            data-current={index === active}
+            onMouseEnter={() => setActive(index)}
+            onFocus={() => setActive(index)}
+            onClick={() => setActive(index)}
+          >
+            {role}
+          </li>
+        ))}
       </ol>
     </div>
   );

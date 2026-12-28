@@ -5,43 +5,43 @@ export const experienceDrafts: Partial<Record<string, RoleNotes>> = {
   "Rackspace Technology": {
     placeholder: true,
     points: [
-      "Built a replay tool to trace the sources and actions behind an AI assistant’s answers.",
-      "Added checks to separate missing documents from mistakes in the model’s reasoning.",
+      "Traced a support assistant’s outdated answers to older runbooks outranking current guidance.",
+      "Added version checks at retrieval time and replayed past questions to catch regressions.",
     ],
   },
   Anakin: {
     placeholder: true,
     points: [
-      "Standardized product names and units across supplier feeds.",
-      "Built a review queue for listings that couldn’t be matched automatically.",
+      "Found that changes in pack size were triggering false price alerts across supplier feeds.",
+      "Compared prices per unit and routed uncertain product matches to a reviewer.",
     ],
   },
   Twigg: {
     placeholder: true,
     points: [
-      "Built a shared activity feed that resumed after a lost connection.",
-      "Assigned each update a unique ID so retries couldn’t create duplicates.",
+      "Tracked duplicate ledger entries to payment notifications arriving again after a timeout.",
+      "Added a unique transaction key so the ledger could safely ignore concurrent retries.",
     ],
   },
   "BRIHAT INFO TECH": {
     placeholder: true,
     points: [
-      "Built the checkout flow from plan selection to payment confirmation.",
-      "Made receipts recoverable even when a customer closed the tab mid-payment.",
+      "Found why some paying customers lost access when they closed the checkout tab too early.",
+      "Activated plans on the server and checked for missed confirmations against payment records.",
     ],
   },
   SOLIEUM: {
     placeholder: true,
     points: [
-      "Designed a workspace for comparing research experiments.",
-      "Linked each result to its data, settings and code so teammates could repeat a run.",
+      "Discovered that two teams were comparing model runs against different versions of the same dataset.",
+      "Designed a run history that pins the data, code and settings behind each result.",
     ],
   },
   "REMOTE MUNSHI": {
     placeholder: true,
     points: [
-      "Built a booking calendar that showed appointments in each visitor’s local time.",
-      "Added a final availability check to prevent double bookings.",
+      "Reproduced a booking conflict that only appeared when two clients chose the same slot at once.",
+      "Enforced a single reservation per slot in the database and offered the next opening immediately.",
     ],
   },
 };

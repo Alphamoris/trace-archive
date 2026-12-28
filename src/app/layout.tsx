@@ -8,6 +8,7 @@ import "./credentials.css";
 import "./studies.css";
 import "./workshop.css";
 import "./correspondence.css";
+import "./weather.css";
 import "./motion.css";
 
 const archivo = localFont({

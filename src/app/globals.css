@@ -14,6 +14,7 @@
   --font-mono: var(--plex);
 }
 html {
+  scrollbar-gutter: stable;
   scroll-behavior: smooth;
   scroll-padding-top: 62px;
 }
@@ -64,12 +65,12 @@ html:has(dialog[open]) {
   overflow: hidden;
 }
 dialog[open] {
-  animation: open-panel 0.38s var(--ease);
+  animation: open-panel 0.2s var(--ease);
 }
 @keyframes open-panel {
   from {
-    transform: translateY(32px);
-    opacity: 0;
+    transform: translateY(12px);
+    opacity: 0.25;
   }
 }
 .meta {
@@ -136,8 +137,8 @@ dialog[open] {
   z-index: 5;
   padding: clamp(20px, 3.6vh, 42px) var(--gutter);
   transition:
-    background 0.3s,
-    padding 0.35s var(--ease);
+    background 0.18s,
+    padding 0.2s var(--ease);
 }
 .masthead.scrolled {
   background: var(--paper);
@@ -145,9 +146,7 @@ dialog[open] {
   padding-block: 10px;
 }
 .brand,
-.touch-link,
-.menu-button,
-.local-time {
+.menu-button {
   display: flex;
   align-items: center;
 }
@@ -165,34 +164,43 @@ dialog[open] {
 .brand:hover .mark {
   transform: translate(2px, -2px) rotate(-6deg);
 }
-.touch-link:hover {
-  color: #ad310c;
-}
 .mast-middle {
+  display: flex;
+  align-items: center;
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  white-space: nowrap;
 }
-.local-time {
-  gap: 10px;
-  letter-spacing: 0.045em;
+.ascent {
+  width: clamp(110px, 11.8vw, 184px);
+  height: 46px;
+  animation: reveal-cable 0.35s var(--ease);
 }
-.divider {
-  color: var(--fine);
+@keyframes reveal-cable {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
 }
-.touch-link {
-  gap: 6px;
-  font-size: 15px;
-  font-weight: 550;
-  letter-spacing: -0.02em;
+.carriage g {
+  transition: rotate 0.28s cubic-bezier(0.2, 1.7, 0.45, 1);
 }
-.touch-link svg,
+@media (prefers-reduced-motion: reduce) {
+  .carriage g {
+    rotate: 0deg !important;
+  }
+}
+.masthead:not(.scrolled) .ascent {
+  position: absolute;
+  visibility: hidden;
+  animation: none;
+}
 .external svg {
   width: 1.2em;
   transition: translate 0.25s var(--ease);
 }
-.touch-link:hover svg,
 .external:hover svg {
   translate: 2px -2px;
 }
@@ -210,6 +218,9 @@ dialog[open] {
 }
 .menu-button:hover {
   background: #a93311;
+}
+.menu-button:active {
+  scale: 0.97;
 }
 .menu-button span {
   display: grid;
@@ -230,6 +241,7 @@ dialog[open] {
   transform: translateY(-3.25px) rotate(-45deg);
 }
 .menu-dialog {
+  contain: layout paint;
   width: 100%;
   height: 100dvh;
   max-height: none;
@@ -256,8 +268,8 @@ dialog[open] {
   font-variation-settings: "wdth" 86;
   text-transform: uppercase;
   transition:
-    padding-left 0.35s var(--ease),
-    color 0.25s;
+    padding-left 0.2s var(--ease),
+    color 0.16s;
 }
 .menu-dialog nav a:last-child {
   border-bottom: 1px solid var(--rule);
@@ -317,16 +329,25 @@ details[open] > summary .plus {
   transform: rotate(45deg);
 }
 @media (max-width: 900px) {
-  .mast-middle {
+  .masthead:not(.scrolled) .mast-middle {
     display: none;
+  }
+  .mast-middle {
+    position: static;
+    transform: none;
+    margin-right: auto;
+  }
+  .ascent {
+    width: clamp(62px, calc(100vw - 282px), 156px);
+    height: 38px;
+  }
+  .masthead.scrolled {
+    gap: clamp(5px, 2vw, 18px);
   }
 }
 @media (max-width: 700px) {
   .meta {
     font-size: 11px;
-  }
-  .touch-link {
-    display: none;
   }
   .brand {
     font-size: 15px;

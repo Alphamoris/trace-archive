@@ -17,10 +17,10 @@ export function TraceMotion() {
           observer.unobserve(target);
         }
       },
-      { threshold: 0.35 },
+      { threshold: 0.05 },
     );
     document
-      .querySelectorAll(".viewfinder, .block-art, .local-time, .ribbons")
+      .querySelectorAll(".viewfinder, .block-art, .ribbons")
       .forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);

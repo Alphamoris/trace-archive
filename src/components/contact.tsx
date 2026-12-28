@@ -1,12 +1,15 @@
 import Image from "next/image";
-import { CopyEmail } from "./copy-email";
 import { profile } from "@/content/profile";
-import { Heading, External, Arrow, Mark } from "./marks";
+import { Heading, External, Arrow } from "./marks";
+import { RefugeStars } from "./sky";
+import { Lightning } from "./lightning";
 
 export function Contact() {
   return (
     <section className="plate night" id="contact" aria-labelledby="contact-title">
       <Image className="refuge" alt="" width={1942} height={809} src="/refuge.webp" unoptimized />
+      <RefugeStars />
+      <Lightning scene="refuge" />
       <Heading id="contact" note="End of archive" />
       <div className="contact-grid">
         <div className="reach">
@@ -16,7 +19,6 @@ export function Contact() {
             <Arrow />
           </a>
           <a href={"mailto:" + profile.email}>{profile.email}</a>
-          <CopyEmail email={profile.email} />
         </div>
         <div className="channels">
           <External href={profile.calendly}>Book a call</External>
@@ -27,19 +29,6 @@ export function Contact() {
           ))}
         </div>
       </div>
-      <footer>
-        <a href="#origin" className="brand" aria-label="Alphamoris, return to cover">
-          <Mark />
-          Alphamoris
-        </a>
-        <span className="meta">© {profile.name}</span>
-        <a href="#origin" className="meta top-link">
-          Back to top{" "}
-          <span className="round">
-            <Arrow angle={-90} />
-          </span>
-        </a>
-      </footer>
     </section>
   );
 }

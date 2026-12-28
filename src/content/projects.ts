@@ -17,7 +17,7 @@ type Story = {
   illustration: Illustration;
   field: string;
   title: string;
-  question: string;
+  lead: string;
   build: string;
   result: string;
   flow: [string, string, string];
@@ -32,7 +32,7 @@ const stories = {
     illustration: "signal",
     field: "Conversational AI",
     title: "AI Voice Agent",
-    question: "How quickly can a voice agent listen, decide and speak?",
+    lead: "The agent turned speech into a spoken reply in under a second in project tests.",
     build:
       "I built a FastAPI service that streams audio over a WebSocket. Deepgram Nova-2 turns speech into text, GPT-4 generates a reply and ElevenLabs returns synthesized speech.",
     result:
@@ -44,7 +44,7 @@ const stories = {
     illustration: "lungs",
     field: "Computer vision",
     title: "Tuberculosis Detection",
-    question: "How do three different vision models read the same chest X-ray?",
+    lead: "A shared test pipeline let me compare three vision models on the same chest X-rays.",
     build:
       "I put ResNet50, VGG16 and EfficientNetB0 behind a common preprocessing and augmentation pipeline in TensorFlow. A Streamlit interface lets me run predictions on an uploaded X-ray.",
     result:
@@ -56,7 +56,7 @@ const stories = {
     illustration: "pipeline",
     field: "Data engineering",
     title: "Cloud Data Pipeline",
-    question: "How do you explore an event stream before the daily report arrives?",
+    lead: "Analysts could search new events as they arrived, before the daily report ran.",
     build:
       "I built a Python pipeline on AWS with Kafka for incoming events. Elasticsearch makes the stream searchable as data arrives, while Kibana gives analysts a live view.",
     result:
@@ -67,7 +67,7 @@ const stories = {
     illustration: "cross",
     field: "Healthcare APIs",
     title: "Medico",
-    question: "How can one service handle both record lookups and live updates?",
+    lead: "How can one service handle both record lookups and live updates?",
     build:
       "I deployed FastAPI on EC2 with PostgreSQL on RDS. REST endpoints serve routine requests and WebSockets carry live messages. I added JWT authentication and integrations with third-party services.",
     result:
@@ -79,7 +79,7 @@ const stories = {
     illustration: "roster",
     field: "Data modeling",
     title: "Hospital Management System",
-    question: "How do staff find the right patient and an available doctor in one place?",
+    lead: "How do staff find the right patient and an available doctor in one place?",
     build:
       "I modeled patient, doctor and department relationships in MySQL. A Python service generates patient IDs from a P prefix, year, month and sequence number.",
     result:
@@ -90,7 +90,7 @@ const stories = {
     illustration: "prompt",
     field: "Developer tools",
     title: "Gemini CLI Chat",
-    question: "Can a terminal chatbot recognize when the conversation is over?",
+    lead: "Can a terminal chatbot recognize when the conversation is over?",
     build:
       "I used Gemini function calling to detect exit intent and collect feedback in natural language. The Python client keeps a conversation history and logs errors.",
     result:
@@ -102,7 +102,7 @@ const stories = {
     illustration: "mail",
     field: "Infrastructure",
     title: "Email Control System",
-    question: "How do teams triage mail spread across providers?",
+    lead: "A shared inbox put urgent mail first across Gmail, Outlook and IMAP accounts.",
     build:
       "I connected Gmail, Outlook and IMAP accounts to one inbox. A FastAPI backend handles account access and AI categorization, while a Next.js client presents messages by priority.",
     result:
@@ -114,7 +114,7 @@ const stories = {
     illustration: "trend",
     field: "Analytics",
     title: "Twitter Trends Analytics",
-    question: "How can you compare a changing trend with what appeared an hour earlier?",
+    lead: "How can you compare a changing trend with what appeared an hour earlier?",
     build:
       "I built a Python collector with Selenium and retry handling. MongoDB stores versioned observations so a new snapshot keeps the previous one available.",
     result: "A Flask dashboard lets people examine trends and export reports in JSON or CSV.",
@@ -124,7 +124,7 @@ const stories = {
     illustration: "postings",
     field: "Full stack",
     title: "Job Board",
-    question: "What happens when the same vacancy appears on multiple job boards?",
+    lead: "What happens when the same vacancy appears on multiple job boards?",
     build:
       "I built a Scrapy collection process with duplicate detection, a Django API and a Next.js search interface. MySQL holds the job records and application state.",
     result:
@@ -136,7 +136,7 @@ const stories = {
     illustration: "commerce",
     field: "Cloud services",
     title: "E-Commerce Backend",
-    question: "How can commerce services ship independently?",
+    lead: "How can commerce services ship independently?",
     build:
       "I split backend operations into Node.js services on AWS Lambda, using S3 for objects and MongoDB for application data. OAuth2 governs access.",
     result:
@@ -147,7 +147,7 @@ const stories = {
     illustration: "cycle",
     field: "Environmental tech",
     title: "EcoCircuit",
-    question: "How can people move from identifying e-waste to arranging a collection?",
+    lead: "How can people move from identifying e-waste to arranging a collection?",
     build:
       "I built a mobile-first Next.js application that connects waste classification and pickup scheduling with recycling guidance.",
     result:

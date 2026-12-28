@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import type { CredentialRecord } from "@/content/profile";
 import { External, Plus, Arrow } from "./marks";
 
@@ -10,9 +10,9 @@ import { External, Plus, Arrow } from "./marks";
 const providers = [
   ["Amazon Web Services Training and Certification", "AWS", "#b2381f"],
   ["Microsoft", "Microsoft", "#21549a"],
+  ["Rubrik", "Rubrik", "#146480"],
   ["Palantir Technologies", "Palantir", "#1b202c"],
   ["MongoDB", "MongoDB", "#207457"],
-  ["Rubrik", "Rubrik", "#146480"],
   ["Meta", "Meta", "#4f427c"],
   ["Coursera", "Coursera", "#23528e"],
   ["Postman", "Postman", "#b6451b"],
@@ -44,31 +44,99 @@ function linkLabel(entry: CredentialRecord) {
   return entry.href?.includes("credly.com/users/") ? "Credly profile" : "View credential";
 }
 
-function CardFace({ entry, name }: { entry: CredentialRecord; name: string }) {
+// Cut each print to the suit outline in its own square frame.
+const prints = [
+  { rank: "A", suit: "♠", src: "/summit-ace.webp", outline: "" },
+  {
+    rank: "K",
+    suit: "♥",
+    src: "/lake.webp",
+    outline: "M50 96C45 88 1 60 1 32C1 3 34 -5 50 20C66 -5 99 3 99 32C99 60 55 88 50 96Z",
+  },
+  {
+    rank: "Q",
+    suit: "♣",
+    src: "/rail.webp",
+    outline:
+      "M45 72C34 95 1 85 1 61C1 44 15 35 29 37A24 24 0 1 1 71 37C85 35 99 44 99 61C99 85 66 95 55 72Q55 88 70 97H30Q45 88 45 72Z",
+  },
+  {
+    rank: "J",
+    suit: "♦",
+    src: "/gondola.webp",
+    outline: "M50 0Q70 28 93 50Q70 72 50 100Q30 72 7 50Q30 28 50 0Z",
+  },
+  {
+    rank: "10",
+    suit: "♠",
+    src: "/ridgeline.webp",
+    outline:
+      "M50 0C38 19 2 38 2 59C2 86 33 92 46 71Q45 90 29 98H71Q55 90 54 71C67 92 98 86 98 59C98 38 62 19 50 0Z",
+  },
+];
+
+function CardFace({
+  entry,
+  name,
+  index,
+}: {
+  entry: CredentialRecord;
+  name: string;
+  index: number;
+}) {
+  const print = prints[index % prints.length];
+  const rank = (
+    <span className="rank" aria-hidden="true">
+      {print.rank}
+      <b>{print.suit}</b>
+    </span>
+  );
+  const title = entry.title
+    .replace(/^(AWS Certified |Microsoft Certified: )/, "")
+    .replace(" - ", " –\u00a0");
   return (
-    <article className="card-face">
-      <span className="rank" aria-hidden="true">
-        A<b>♠</b>
+    <article
+      className="card-face"
+      data-suit={print.suit}
+      style={{ "--order": index } as CSSProperties}
+    >
+      {rank}
+      <span className="card-type meta">
+        {name} · {entry.year}
       </span>
-      <div className="card-type meta">{name}</div>
-      <Image
-        src="/summit-ace.webp"
-        alt=""
-        width={820}
-        height={547}
-        sizes="(max-width: 700px) 170px, 260px"
-        draggable={false}
-      />
-      <h4>{entry.title}</h4>
-      <span className="card-date">{entry.year}</span>
+      <div className="print" aria-hidden="true">
+        <div
+          className={print.outline ? "suit-art cut" : "suit-art"}
+          style={print.outline ? { clipPath: `url(#suit-${print.rank})` } : undefined}
+        >
+          <Image
+            src={print.src}
+            alt=""
+            fill
+            sizes="(max-width: 760px) 100px, 290px"
+            draggable={false}
+          />
+        </div>
+      </div>
+      <h4 id={`record-${index}`}>{title}</h4>
       {entry.href ? (
-        <External href={entry.href}>{linkLabel(entry)}</External>
+        <a
+          className="verify"
+          href={entry.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-labelledby={`verify-${index} record-${index}`}
+        >
+          <span id={`verify-${index}`}>
+            {linkLabel(entry)}
+            <span className="sr-only"> (new tab)</span>
+          </span>
+          <Arrow />
+        </a>
       ) : (
         <span className="broken">Verification unavailable</span>
       )}
-      <span className="rank" aria-hidden="true">
-        A<b>♠</b>
-      </span>
+      {rank}
     </article>
   );
 }
@@ -76,52 +144,22 @@ function CardFace({ entry, name }: { entry: CredentialRecord; name: string }) {
 export function Catalogue({ entries }: { entries: CredentialRecord[] }) {
   const deck = useMemo(() => buildDeck(entries), [entries]);
   const [selected, select] = useState(0);
-  const [index, setIndex] = useState(0);
-  const drag = useRef<{ x: number; id: number } | null>(null);
   const provider = deck[selected];
   const count = provider.cards.length;
-  const entry = provider.cards[index];
-
-  function turn(step: number) {
-    setIndex((value) => (value + step + count) % count);
-  }
-  function deal(i: number) {
-    if (i === selected) return turn(1);
-    select(i);
-    setIndex(0);
-  }
   function shuffle() {
-    if (deck.length < 2) return turn(1);
-    const next = (selected + 1 + Math.floor(Math.random() * (deck.length - 1))) % deck.length;
-    select(next);
-    setIndex(Math.floor(Math.random() * deck[next].cards.length));
-  }
-  function tilt(event: PointerEvent<HTMLDivElement>) {
-    const el = event.currentTarget;
-    const rect = el.getBoundingClientRect();
-    if (drag.current) {
-      const delta = Math.min(92, Math.max(-92, event.clientX - drag.current.x));
-      el.style.setProperty("--shift", delta + "px");
-      el.style.setProperty("--twist", delta * 0.1 + "deg");
-    } else if (event.pointerType === "mouse") {
-      el.style.setProperty(
-        "--tilt-x",
-        (0.5 - (event.clientY - rect.top) / rect.height) * 12 + "deg",
-      );
-      el.style.setProperty(
-        "--tilt-y",
-        ((event.clientX - rect.left) / rect.width - 0.5) * 14 + "deg",
-      );
-    }
-  }
-  function release(el: HTMLDivElement) {
-    drag.current = null;
-    el.removeAttribute("data-drag");
-    for (const prop of ["--shift", "--twist", "--tilt-x", "--tilt-y"])
-      el.style.removeProperty(prop);
+    select((selected + 1 + Math.floor(Math.random() * (deck.length - 1))) % deck.length);
   }
   return (
     <div className="catalogue">
+      <svg aria-hidden="true" width="0" height="0" className="absolute">
+        <defs>
+          {prints.slice(1).map(({ rank, outline }) => (
+            <clipPath key={rank} id={"suit-" + rank} clipPathUnits="objectBoundingBox">
+              <path d={outline} transform="scale(.01)" />
+            </clipPath>
+          ))}
+        </defs>
+      </svg>
       <h3 className="sr-only">Certifications</h3>
       <div className="table-felt">
         <div className="bank">
@@ -150,7 +188,8 @@ export function Catalogue({ entries }: { entries: CredentialRecord[] }) {
                 aria-pressed={selected === i}
                 className="provider"
                 data-cue="deal"
-                onClick={() => deal(i)}
+                onClick={() => select(i)}
+                aria-controls="credential-hand"
                 style={{ "--chip": item.color } as CSSProperties}
               >
                 <span className="chip">
@@ -166,61 +205,21 @@ export function Catalogue({ entries }: { entries: CredentialRecord[] }) {
             ))}
           </div>
         </div>
-        <div className="hand" role="group" aria-label="Selected credentials">
-          <div
-            className="stacked"
-            data-cue={count > 1 ? "swipe" : undefined}
-            onPointerDown={(e) => {
-              if (!e.isPrimary || e.button !== 0 || count < 2 || (e.target as Element).closest("a"))
-                return;
-              drag.current = { x: e.clientX, id: e.pointerId };
-              e.currentTarget.setPointerCapture(e.pointerId);
-              e.currentTarget.dataset.drag = "";
-            }}
-            onPointerMove={tilt}
-            onPointerUp={(e) => {
-              if (!drag.current || drag.current.id !== e.pointerId) return;
-              const travel = e.clientX - drag.current.x;
-              if (Math.abs(travel) > 32) turn(travel < 0 ? 1 : -1);
-              release(e.currentTarget);
-            }}
-            onPointerLeave={(e) => {
-              if (!drag.current) release(e.currentTarget);
-            }}
-            onLostPointerCapture={(e) => release(e.currentTarget)}
-            onPointerCancel={(e) => release(e.currentTarget)}
-          >
-            <i className="back" aria-hidden="true" />
-            <i className="back" aria-hidden="true" />
-            <CardFace key={entry.title} name={provider.name} entry={entry} />
-          </div>
-          <div className="turn-card">
-            <button
-              type="button"
-              data-cue="previous"
-              disabled={count < 2}
-              aria-label="Previous credential"
-              onClick={() => turn(-1)}
-            >
-              <Arrow angle={180} />
-            </button>
-            <span className="meta">
-              {provider.name} · {index + 1} / {count}
-            </span>
-            <button
-              type="button"
-              data-cue="next"
-              disabled={count < 2}
-              aria-label="Next credential"
-              onClick={() => turn(1)}
-            >
-              <Arrow angle={0} />
-            </button>
-          </div>
-          <span className="sr-only" role="status">
-            {entry.title}, {index + 1} of {count} for {provider.name}
-          </span>
+        <div
+          id="credential-hand"
+          className="hand"
+          key={provider.issuer}
+          data-count={count}
+          role="group"
+          aria-label={provider.name + " credentials"}
+        >
+          {provider.cards.map((entry, index) => (
+            <CardFace key={entry.title} entry={entry} name={provider.name} index={index} />
+          ))}
         </div>
+        <span className="sr-only" role="status">
+          Showing {count} {provider.name} {count === 1 ? "credential" : "credentials"}
+        </span>
       </div>
       <details>
         <summary className="meta">
