@@ -1,19 +1,18 @@
 "use client";
 import { useState } from "react";
-import { useRecord } from "./trace";
 
+// Bytes are illustrative payloads. The chart reads only committed offsets.
+const payloads = [22, 41, 16, 32, 50, 38, 14, 23, 42, 36, 13, 30];
 export function Stream() {
   const [total, setTotal] = useState(5);
   const [indexed, setIndexed] = useState(5);
   const [paused, setPaused] = useState(false);
-  const record = useRecord();
   const lag = total - indexed;
-  function change(size: number, hold: boolean) {
-    const next = hold ? indexed : size;
+  const stored = payloads.slice(0, indexed).reduce((a, b) => a + b, 0);
+  function change(size: number, hold: boolean, next = hold ? indexed : size) {
     setTotal(size);
     setIndexed(next);
     setPaused(hold);
-    record("pipeline", next + " of " + size + " searchable", size - next || Math.ceil(size / 2));
   }
   return (
     <div className="stream">
@@ -26,7 +25,7 @@ export function Stream() {
             const column = i % 4,
               row = Math.floor(i / 4);
             const x = widthOfRow(row, column);
-            const y = 37 + row * 31 + column * 31;
+            const y = 58 + row * 31 + column * 31;
             const live = i < total;
             const waiting = live && i >= indexed;
             return (
@@ -63,10 +62,33 @@ export function Stream() {
           ))}
         </dl>
       </div>
+      <div className="payload">
+        <div aria-hidden="true">
+          {payloads.map((kb, i) => (
+            <i
+              key={i}
+              style={{ height: kb + "px" }}
+              data-ingested={i < total}
+              data-indexed={i < indexed}
+            />
+          ))}
+        </div>
+        <span className="meta">Indexed · {stored} KB</span>
+        <small>
+          {lag
+            ? "Next event " + (indexed + 1) + " adds " + payloads[indexed] + " KB."
+            : "All offsets committed."}
+        </small>
+      </div>
       <div className="controls">
         <button aria-pressed={paused} onClick={() => change(total, !paused)}>
           {paused ? "Resume index" : "Pause index"}
         </button>
+        {paused && (
+          <button disabled={!lag} onClick={() => change(total, true, indexed + 1)}>
+            Index one
+          </button>
+        )}
         <button
           onClick={() =>
             total === 12 ? change(0, false) : change(Math.min(12, total + 3), paused)

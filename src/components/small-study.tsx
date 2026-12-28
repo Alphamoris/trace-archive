@@ -3,7 +3,6 @@ import dynamic from "next/dynamic";
 import { useState, type ReactNode } from "react";
 import { Arrow } from "./marks";
 import { Diagram } from "./diagram";
-import { ProofLink } from "./trace";
 import type { Illustration } from "@/content/projects";
 
 const Experiment = dynamic(() => import("./experiments"), {
@@ -50,7 +49,6 @@ export function SmallStudy({
             </div>
             {started && <Experiment id={id} />}
           </div>
-          <ProofLink id={id} />
         </div>
         {children}
       </div>

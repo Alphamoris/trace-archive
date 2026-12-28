@@ -1,4 +1,5 @@
-import { TracePress } from "@/components/trace";
+import { TraceMotion } from "@/components/trace-motion";
+import { Cursor } from "@/components/cursor";
 import { Cover } from "@/components/cover";
 import { Navigation } from "@/components/navigation";
 import { Experience } from "@/components/experience";
@@ -12,18 +13,18 @@ import { profile } from "@/content/profile";
 export default function Home() {
   return (
     <>
+      <Cursor />
+      <TraceMotion />
       <Navigation />
-      <TracePress>
-        <main>
-          <Cover />
-          <Experience />
-          <Credentials />
-          <Beyond />
-          <Projects />
-          <Feedback />
-          <Contact />
-        </main>
-      </TracePress>
+      <main>
+        <Cover />
+        <Experience />
+        <Credentials />
+        <Beyond />
+        <Projects />
+        <Feedback />
+        <Contact />
+      </main>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -31,7 +32,7 @@ export default function Home() {
             "@context": "https://schema.org",
             "@type": "Person",
             name: profile.name,
-            alternateName: "Alpha Moris",
+            alternateName: "Alphamoris",
             url: "https://alphamoris.dev/",
             jobTitle: "Software Engineer",
             sameAs: Object.values(profile.channels),

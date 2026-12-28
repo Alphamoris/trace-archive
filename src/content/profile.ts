@@ -1,9 +1,9 @@
+import { experienceDrafts, type RoleNotes } from "./experience-drafts";
 import {
   personalInfo,
   education,
   achievements,
   experience,
-  skills,
   certifications,
 } from "../../resumeData";
 
@@ -31,34 +31,42 @@ export const credentials = certifications.map(
 );
 export type CredentialRecord = (typeof credentials)[number];
 
-const accounts: Record<string, string> = {
-  LUMAQI:
-    "I built Python chatbots and brought Shopify into the CRM. We saw a 30% increase in sales. Tuning MongoDB and Redis queries cut retrieval time by 30%. I also built JWT authentication for over 2,000 concurrent users and mentored other interns.",
-  "YAL.AI":
-    "I worked on Next.js applications with a cross-functional team. My work ranged from managing state with Redux to choreographing 3D and interface motion. We reported a 30% speed improvement and a 25% lift in engagement.",
-  INGENIOUS:
-    "I founded a community of over 500 students and professionals, coordinated more than 15 events and mentored over 100 developers. We also worked with companies to connect students with internships.",
+const accounts: Record<string, RoleNotes> = {
+  LUMAQI: {
+    points: [
+      "Built chatbots and connected the team’s customer records to its online store.",
+      "Tuned database queries to retrieve customer data 30% faster.",
+    ],
+  },
+  "YAL.AI": {
+    points: [
+      "Developed interactive pages and 3D animations that increased engagement by 25%.",
+      "Reworked how the application shared data between pages, improving speed by 30%.",
+    ],
+  },
+  INGENIOUS: {
+    points: [
+      "Founded a community of over 500 students and working professionals.",
+      "Organized 15 technical events and mentored more than 100 developers.",
+    ],
+  },
 };
 
-export const roles = experience.map(({ company, title, period, technologies, location }) => ({
-  company: company.split(" - ")[0],
-  role: title.split(" | ")[0],
-  location: location.replace(" | ", " / "),
-  period:
-    company === "INGENIOUS"
-      ? "Present"
-      : period
-          .trim()
-          .replace("Present | 2026", "2026 · Present")
-          .replace(" | ", " ")
-          .replace("-", "–"),
-  account: accounts[company],
-  stack: accounts[company] ? technologies : [],
-}));
-
-export const toolkit = [
-  ["Languages & runtimes", skills.backendLanguages],
-  ["Frameworks & APIs", skills.frameworksAndAPIs],
-  ["Cloud & deployment", skills.cloudServices],
-  ["Data & tooling", skills.databasesAndTools],
-] as const;
+export const roles = experience.map(({ company, title, period, location }) => {
+  const name = company.split(" - ")[0];
+  const notes = experienceDrafts[name] ?? accounts[name];
+  return {
+    company: name,
+    role: title.split(" | ")[0],
+    location: location.replace(" | ", " / "),
+    period:
+      company === "INGENIOUS"
+        ? "Present"
+        : period
+            .trim()
+            .replace("Present | 2026", "2026 · Present")
+            .replace(" | ", " ")
+            .replace("-", "–"),
+    points: notes?.points ?? [],
+  };
+});

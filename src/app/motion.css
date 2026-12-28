@@ -1,0 +1,160 @@
+/* Draw each plate once as it enters, then respond to the work under the pointer. */
+[data-art="signal"] {
+  --action: modulate;
+}
+[data-art="lungs"] {
+  --action: breathe;
+}
+[data-art="pipeline"] {
+  --action: lift-layer;
+}
+[data-art="mail"] {
+  --action: fold-mail;
+}
+[data-art="cross"] {
+  --action: tilt-cross;
+}
+[data-art="roster"],
+[data-art="postings"] {
+  --action: sort-row;
+}
+[data-art="prompt"] {
+  --action: type-line;
+}
+[data-art="trend"] {
+  --action: climb;
+}
+[data-art="commerce"],
+[data-art="cycle"] {
+  --action: turn-wheel;
+}
+
+.strand {
+  transform-origin: 50px 50px;
+}
+[data-art="lungs"] .strand {
+  transform-origin: 0 35px;
+}
+:is(.viewfinder, .block-art)[data-entered] .engraving {
+  animation: draw-plate 1.35s ease-out;
+}
+:is(.viewfinder, .block-art):hover .strand,
+:is(.project-index a, .study summary):is(:hover, :focus-visible) .strand,
+.study[open] .study-inside .strand {
+  animation: var(--action) 0.91s calc(var(--n) * 26ms) ease-in-out 2;
+}
+@keyframes draw-plate {
+  from {
+    stroke-dasharray: 4 396;
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dasharray: 400 0;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes modulate {
+  28% {
+    scale: 1 0.35;
+  }
+  67% {
+    scale: 1 1.32;
+  }
+}
+@keyframes breathe {
+  55% {
+    scale: 1.12 1.07;
+  }
+}
+@keyframes lift-layer {
+  45% {
+    translate: 0 9px;
+    scale: 0.87 1;
+  }
+}
+@keyframes fold-mail {
+  40% {
+    scale: 1 0.58;
+    translate: 0 12px;
+  }
+}
+@keyframes tilt-cross {
+  55% {
+    rotate: 24deg;
+  }
+}
+@keyframes sort-row {
+  45% {
+    translate: 6px 0;
+    scale: 0.8 1;
+  }
+}
+@keyframes type-line {
+  42% {
+    scale: 0.48 1;
+  }
+}
+@keyframes climb {
+  50% {
+    translate: 0 -7px;
+    scale: 1 0.86;
+  }
+}
+@keyframes turn-wheel {
+  50% {
+    rotate: 36deg;
+    scale: 0.85;
+  }
+}
+
+:is(a, button, summary):is(:hover, :focus-visible) .direction-arrow path,
+.shuffle:is(:hover, :focus-visible) path,
+.case-body:hover .direction-arrow path {
+  animation: send-arrow 0.55s var(--ease);
+}
+@keyframes send-arrow {
+  45% {
+    translate: 105% 0;
+    opacity: 0.1;
+  }
+  46% {
+    translate: -105% 0;
+    opacity: 0;
+  }
+}
+.local-time ellipse {
+  transform-origin: 10px 10px;
+}
+.local-time[data-entered] svg,
+.local-time:hover ellipse {
+  animation: globe-turn 1.4s ease-in-out;
+}
+@keyframes globe-turn {
+  50% {
+    scale: 2 1;
+  }
+  75% {
+    scale: 0.25 1;
+  }
+}
+.playbook:hover .ball {
+  animation: pass-ball 1.45s ease-out forwards;
+}
+.ribbons[data-entered] svg {
+  animation: speak 0.86s ease-out;
+}
+.ribbons:hover path {
+  animation: draw-plate 1.1s ease-out;
+}
+.voice svg:hover .sound {
+  animation: modulate 0.7s ease-in-out 2;
+  transform-origin: 0 74px;
+}
+.event:hover {
+  animation: bob-event 0.75s ease-in-out;
+}
+@keyframes bob-event {
+  50% {
+    transform: translateY(-8px);
+  }
+}

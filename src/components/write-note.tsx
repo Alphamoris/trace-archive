@@ -1,6 +1,6 @@
 "use client";
 
-import { Correspondence } from "./correspondence";
+import { Postmark, PrintArt, prints, type Print } from "./postage";
 import { useRef, useState } from "react";
 import { Arrow, Plus } from "./marks";
 
@@ -11,10 +11,16 @@ export function WriteNote({ email }: { email: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = useState(blank);
   const [message, setMessage] = useState("");
+  const [print, setPrint] = useState<Print>("gondola");
   const [ready, setReady] = useState(false);
   const body = [draft.note.trim(), "", draft.author.trim(), draft.connection.trim()].join("\n");
   const mailto =
-    "mailto:" + email + "?subject=Trace%20Archive%20guestbook&body=" + encodeURIComponent(body);
+    "mailto:" +
+    email +
+    "?subject=" +
+    encodeURIComponent("Postcard · " + prints[print]) +
+    "&body=" +
+    encodeURIComponent(body);
 
   function showForm() {
     try {
@@ -22,8 +28,9 @@ export function WriteNote({ email }: { email: string }) {
       if (saved && !draft.author && !draft.connection && !draft.note) {
         const data = JSON.parse(saved);
         if (Object.keys(blank).every((field) => typeof data?.[field] === "string")) {
-          setDraft(data);
-          setMessage("Loaded your saved draft from this browser.");
+          setDraft({ author: data.author, connection: data.connection, note: data.note });
+          if (Object.hasOwn(prints, data.print)) setPrint(data.print);
+          setMessage("Loaded your saved note from this browser.");
         }
       }
     } catch {
@@ -34,8 +41,8 @@ export function WriteNote({ email }: { email: string }) {
 
   function save() {
     try {
-      localStorage.setItem(key, JSON.stringify(draft));
-      setMessage("Draft saved in this browser. It hasn’t been sent.");
+      localStorage.setItem(key, JSON.stringify({ ...draft, print }));
+      setMessage("Note saved in this browser. It hasn’t been sent.");
     } catch {
       setMessage("Browser storage is unavailable. You can still prepare an email.");
     }
@@ -45,21 +52,22 @@ export function WriteNote({ email }: { email: string }) {
     try {
       localStorage.removeItem(key);
       setDraft(blank);
+      setPrint("gondola");
       setReady(false);
-      setMessage("Draft cleared.");
+      setMessage("Note cleared.");
     } catch {
-      setMessage("Browser storage is unavailable. Your saved draft could not be cleared.");
+      setMessage("Browser storage is unavailable. Your saved note could not be cleared.");
     }
   }
 
   return (
     <>
       <button className="action" onClick={showForm} aria-haspopup="dialog">
-        Sign the guestbook <Arrow />
+        Write a postcard <Arrow />
       </button>
       <dialog className="letter" aria-labelledby="letter-title" ref={dialog}>
         <div className="subhead meta">
-          Professional guestbook
+          Alphamoris / Air mail
           <button
             className="dismiss"
             aria-label="Close guestbook"
@@ -68,9 +76,10 @@ export function WriteNote({ email }: { email: string }) {
             <Plus />
           </button>
         </div>
-        <h3 id="letter-title">Leave a note.</h3>
+        <h3 id="letter-title">Write a postcard</h3>
         <p>
-          I read every note before publishing. Please share only details you’re happy to see here.
+          Pick a stamp and write to me. You’ll send the note from your email app. I review notes
+          before sharing them here.
         </p>
         <form
           onSubmit={(event) => {
@@ -80,13 +89,29 @@ export function WriteNote({ email }: { email: string }) {
               return;
             }
             setReady(true);
-            setMessage("Ready for review. Send the draft from your email app to " + email + ".");
+            setMessage("Ready to send from your email app to " + email + ".");
           }}
           onChange={() => {
             setReady(false);
             setMessage("");
           }}
         >
+          <div className="stamp-picker" role="group" aria-label="Choose a stamp">
+            {(Object.keys(prints) as Print[]).map((item) => (
+              <button
+                key={item}
+                type="button"
+                aria-pressed={item === print}
+                onClick={() => {
+                  setPrint(item);
+                  setMessage("");
+                }}
+              >
+                <PrintArt print={item} />
+                <span>{prints[item]}</span>
+              </button>
+            ))}
+          </div>
           <label>
             Your name
             <input
@@ -118,18 +143,25 @@ export function WriteNote({ email }: { email: string }) {
           </label>
           <div className="draft-buttons">
             <button type="button" onClick={save}>
-              Save draft locally
+              Save on this device
             </button>
             <button type="button" onClick={clear}>
-              Clear draft
+              Clear note
             </button>
           </div>
           {ready && (
-            <Correspondence
-              author={draft.author}
-              connection={draft.connection}
-              message={draft.note}
-            />
+            <figure className="written">
+              <div className="preview-stamp">
+                <PrintArt print={print} />
+                <Postmark />
+              </div>
+              <blockquote>{draft.note}</blockquote>
+              <figcaption>
+                {draft.author}
+                <br />
+                {draft.connection}
+              </figcaption>
+            </figure>
           )}
           <p role="status">{message}</p>
           {ready ? (
@@ -138,7 +170,7 @@ export function WriteNote({ email }: { email: string }) {
             </a>
           ) : (
             <button className="action" type="submit">
-              Prepare email <Arrow angle={0} />
+              Preview postcard <Arrow angle={0} />
             </button>
           )}
         </form>

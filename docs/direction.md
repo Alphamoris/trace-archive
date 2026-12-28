@@ -1,6 +1,6 @@
 # The Trace Archive · first study
 
-The [creative review](refinement.md) records the second design pass and the final decisions.
+This is an archive of the first design study. The [reconstruction review](reconstruction.md) describes the current implementation.
 
 An expedition print that can be read in two ways. At a distance there is one climber, a ridge and the sun. Up close are the measurements behind a working system. Each chapter changes what the visitor is measuring.
 

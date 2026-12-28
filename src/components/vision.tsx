@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRecord } from "./trace";
 
 // Analytic phantom, no patient or inference data. Each filter samples identical pixels.
 const width = 300,
@@ -45,6 +44,9 @@ const filters = [
 function preset(weights: number[]) {
   return filters.findIndex((filter) => filter.weights.every((n, i) => n === weights[i]));
 }
+function intensity(value: number, sum: number) {
+  return Math.min(255, Math.abs(value) * (sum === 0 ? 3 : 1 / Math.abs(sum)));
+}
 function renderScan(
   canvas: HTMLCanvasElement,
   source: Float32Array,
@@ -54,14 +56,13 @@ function renderScan(
   const context = canvas.getContext("2d");
   if (!context) return;
   const image = context.createImageData(width, height);
-  const scale = sum === 0 ? 3 : 1 / Math.abs(sum);
   for (let y = 1; y < height - 1; y++)
     for (let x = 1; x < width - 1; x++) {
       const i = y * width + x;
       let value = 0;
       for (let j = 0; j < 9; j++)
         value += source[i + Math.floor(j / 3 - 1) * width + (j % 3) - 1] * kernel[j];
-      const light = Math.abs(value) * scale;
+      const light = intensity(value, sum);
       image.data[i * 4] = light * 1.04;
       image.data[i * 4 + 1] = light;
       image.data[i * 4 + 2] = light * 0.92;
@@ -76,21 +77,17 @@ export function Vision() {
   const [weights, setWeights] = useState(filters[0].weights);
   const index = preset(weights);
   const sum = weights.reduce((a, b) => a + b, 0);
-  const record = useRecord();
-  function apply(next: number[]) {
-    setWeights(next);
-    const match = preset(next);
-    const imprint = [0, 3, 6].map((i) => next.slice(i, i + 3).join(" ")).join(" / ");
-    record(
-      "lungs",
-      ["Original pixels", "Mean filter", "Edge filter"][match] ?? imprint,
-      match === -1 ? next.reduce((n, w) => n + Math.abs(w), 0) : match * 5,
-    );
-  }
+  const [column, move] = useState(107);
+  const row = height / 2;
+  const windowValues = weights.map((_, i) =>
+    Math.fround(pixel(column + (i % 3) - 1, row + Math.floor(i / 3) - 1)),
+  );
+  const weighted = weights.reduce((a, w, i) => a + w * windowValues[i], 0);
+  const output = Math.round(intensity(weighted, sum));
   function edit(i: number) {
     const choices = i === 4 ? [0, 1, 4, -1] : [0, 1, -1];
     const next = choices[(choices.indexOf(weights[i]) + 1) % choices.length];
-    apply(weights.map((n, j) => (j === i ? next : n)));
+    setWeights(weights.map((n, j) => (j === i ? next : n)));
   }
   useEffect(() => {
     const node = canvas.current;
@@ -119,17 +116,20 @@ export function Vision() {
         <span>02 / Convolution</span>Synthetic image
       </div>
       <div className="lightbox">
-        <canvas
-          width={width}
-          height={height}
-          ref={canvas}
-          role="img"
-          aria-label={
-            "Synthetic chest pattern with " +
-            (filters[index]?.name.toLowerCase() ?? "custom") +
-            " filter"
-          }
-        />
+        <div className="scan">
+          <canvas
+            width={width}
+            height={height}
+            ref={canvas}
+            role="img"
+            aria-label={
+              "Synthetic chest pattern with " +
+              (filters[index]?.name.toLowerCase() ?? "custom") +
+              " filter"
+            }
+          />
+          <i aria-hidden="true" style={{ left: ((column + 0.5) / width) * 100 + "%" }} />
+        </div>
         <div className="kernel" role="group" aria-label="Edit filter weights">
           <span className="meta">3 × 3</span>
           <div>
@@ -141,10 +141,11 @@ export function Vision() {
                 data-negative={n < 0}
                 onClick={() => edit(i)}
               >
-                {n}
                 <span className="sr-only">
-                  , row {Math.floor(i / 3) + 1}, column {(i % 3) + 1}, change weight
+                  Change weight at row {Math.floor(i / 3) + 1}, column {(i % 3) + 1}. Weight and
+                  brightness{" "}
                 </span>
+                <span>{n}</span> <small>{windowValues[i].toFixed(0)}</small>
               </button>
             ))}
           </div>
@@ -157,10 +158,35 @@ export function Vision() {
           </small>
         </div>
       </div>
-      <p className="filter-label">Change a number in the grid or try a preset.</p>
+      <div className="probe">
+        <label className="meta">
+          Column {column} · Row {row}
+          <input
+            type="range"
+            min={1}
+            max={width - 2}
+            value={column}
+            onChange={(e) => {
+              const x = e.target.valueAsNumber;
+              move(x);
+            }}
+          />
+        </label>
+        <div className="meta">
+          Weighted sum {weighted.toFixed(1)} → <b>{output} / 255</b>
+        </div>
+      </div>
+      <p className="filter-label">
+        Move the marker to sample a new patch. Each square shows a weight above its source
+        brightness, rounded for display. Tap to change a weight.
+      </p>
       <div className="switch-bank">
         {filters.map(({ name }, i) => (
-          <button key={name} aria-pressed={i === index} onClick={() => apply(filters[i].weights)}>
+          <button
+            key={name}
+            aria-pressed={i === index}
+            onClick={() => setWeights(filters[i].weights)}
+          >
             {name}
           </button>
         ))}

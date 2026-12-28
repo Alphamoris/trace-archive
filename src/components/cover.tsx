@@ -1,38 +1,43 @@
 import Image from "next/image";
-import { profile } from "@/content/profile";
+import { chapters } from "@/content/chapters";
 import { Landscape } from "./landscape";
 
 export function Cover() {
   return (
     <section className="cover" id="origin" aria-label="Introduction">
-      <div className="identity">
+      <Landscape
+        artwork={
+          <Image
+            alt=""
+            src="/ascent.webp"
+            fill
+            preload
+            sizes="(max-width: 700px) 220vw, (max-aspect-ratio: 1/1) 155vw, 115vw"
+            quality={86}
+          />
+        }
+      >
         <p className="meta">
-          <i className="slashes" />
-          {profile.name}
+          <i className="slashes" /> Software Engineer
         </p>
-        <h1 aria-label="Alpha Moris">
-          <span>Alpha</span>
+        <h1 aria-label="Dhanush Kumar S">
+          <span>Dhanush</span>{" "}
           <span>
-            Moris
-            <i />
+            Kumar S<i />
           </span>
         </h1>
-        <p className="intro">
-          Backend-focused Software Engineer
-          <br />
-          building AI systems &amp; cloud infrastructure.
+        <p className="specialties">
+          I build backend services, AI agents and the infrastructure they run on.
         </p>
-      </div>
-      <Landscape>
-        <Image
-          alt=""
-          src="/ascent.webp"
-          fill
-          preload
-          sizes="(max-width: 700px) 216vw, (max-width: 1100px) 135vw, 110vw"
-          quality={86}
-        />
       </Landscape>
+      <nav className="contents" aria-label="Contents">
+        {chapters.map(({ id, title }, i) => (
+          <a href={"#" + id} key={id}>
+            <small className="meta">0{i + 1}</small>
+            {title}
+          </a>
+        ))}
+      </nav>
     </section>
   );
 }

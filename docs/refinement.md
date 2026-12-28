@@ -1,5 +1,7 @@
 # Creative review · The Trace Archive
 
+This is a historical review. For the latest design decisions, see the [reconstruction review](reconstruction.md).
+
 ## Before the second pass
 
 I walked the live page at 1440 × 900 and 390 × 844, scrolling between every chapter and testing desktop hover targets. I also exercised the production build in Chromium at those sizes and at 820 × 1180 with reduced motion. The menu, shortcut, touch navigation, disclosures, issuer filter, draft persistence, email preparation and keyboard flow worked. The terrain sweep sustained about 55 fps locally. Frame rate was never its problem.

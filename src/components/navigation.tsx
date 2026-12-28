@@ -84,13 +84,22 @@ export function Navigation() {
   const close = () => menu.current?.close();
   return (
     <>
+      <svg width="0" height="0" aria-hidden="true" className="absolute">
+        <defs>
+          <filter id="pegasus-ink" colorInterpolationFilters="sRGB">
+            <feComponentTransfer>
+              <feFuncA type="linear" slope="1.28" intercept="-.035" />
+            </feComponentTransfer>
+          </filter>
+        </defs>
+      </svg>
       <a href="#experience" className="skip">
         Skip to experience
       </a>
       <header className={"masthead" + (scrolled ? " scrolled" : "")}>
-        <a className="brand" href="#origin" aria-label="The Trace Archive, back to the cover">
+        <a className="brand" href="#origin" aria-label="Alphamoris, back to the cover">
           <Mark />
-          <span>The Trace Archive</span>
+          <span>Alphamoris</span>
         </a>
         <div className="mast-middle">
           {active < 0 ? (
@@ -116,7 +125,7 @@ export function Navigation() {
         <div className="menu-inner">
           <div className="menu-top">
             <a href="#origin" onClick={close} className="brand">
-              <Mark /> Alpha Moris
+              <Mark /> Alphamoris
             </a>
             <button onClick={close} className="menu-button close">
               Close <span />
@@ -136,7 +145,7 @@ export function Navigation() {
               </a>
             ))}
           </nav>
-          <div className="meta">The Trace Archive &nbsp; / &nbsp; Dhanush Kumar S</div>
+          <div className="meta">Alphamoris &nbsp; / &nbsp; Dhanush Kumar S</div>
         </div>
       </dialog>
     </>

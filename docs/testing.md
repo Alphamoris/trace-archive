@@ -1,43 +1,44 @@
-# Release checks · 28 December 2026
+# Mountain edition release checks
 
 ## Scope
 
-Windows, Node.js 24.16.0, Next.js 16.5.3, Playwright and headless Chromium 161.0.8219.4. The production tests use a local Next server on loopback. They send no guestbook mail and make no appointments.
+The local production suite passed on Windows with Next.js 16.5.3, Playwright and headless Chromium 161.0.8219.4. ESLint, TypeScript and the production build also passed. Tests ran against a temporary server on loopback. No email was sent and no appointment was made.
 
-| Check | Result |
+| Area | Checks |
 | --- | --- |
-| ESLint and TypeScript | Passed with `npm run lint` and `npm run typecheck` |
-| Production build | `npm run build` prerendered the home page, icon and Open Graph image |
-| Navigation | All six fragment links reached their headings. Cover, menu and footer return paths passed. Every same-page link has a target. |
-| Keyboard | Tab to the skip link, Enter to move to Experience, select a role with Space, focus and toggle the toolkit, Ctrl+K to open the index, Tab and Enter to follow a chapter, Escape to close and restore focus. Checked focus after preparing an email. |
-| Content and controls | Nine roles, three role accounts, toolkit, all 22 credential entries, issuer filter and reset, 11 expandable project stories, seven repository links, one demo and five contact channels passed. |
-| Engineering studies | Interrupted the scripted call and recovered the prior turn, changed a preset and a single filter weight, paused and drained the event queue, sorted and filtered messages. Tested each compact experiment including duplicate merging, independent releases, and a new month’s ID sequence. |
-| Artwork | Opened the cover sheet by click, touch and desktop drag. Tested career connections, seal rotation, keyboard wraparound and the two sides of Beyond Code. Saved all eleven outcomes to a single SVG. Verified XML parsing, the custom matrix and the revised Medico state. Followed the cover link to the print and returned to a closed study. |
-| Feedback | Required fields, local save, reloading the saved draft, preserving an ampersand in the email body, clearing and closing passed. No email delivery was attempted. |
-| Accessibility | Axe reported zero violations on desktop and phone with details closed and expanded, in the desktop menu and in the phone guestbook. Chromium’s accessibility tree was reviewed for name, role, reading order, regions and headings. Reduced motion disabled the title animation. |
-| Rendering | Both WebP illustrations decoded. No page errors, console errors or failed asset responses were detected in the production tests. No horizontal document overflow was found with the disclosures open. |
-| Publication | Canonical URL, Open Graph and Twitter metadata include the production domain and a 1200 × 630 image. The supplied phone number, résumé URL and Discord address were absent from the generated home HTML and React Server Component payload. |
+| Cover | Confirmed the Alphamoris wordmark, Dhanush Kumar S heading, six links and all five lighting settings. Tested a click, a tap, horizontal mouse and touch drags, the light button and keyboard changes with Home, End and ArrowRight. The preview suite also clicks and taps the invitation after leaving the cover and returning. |
+| Pointer | Checked the pencil reveal, mountain lens, sun drag cue, chapter links and disclosure icons. Verified chip, shuffle, swipe, external link, next card and email cues. Keyboard input and reduced motion hide the custom cursor. |
+| Navigation | Followed all six menu links to their headings and returned to the cover. Checked the skip link, Ctrl+K, Escape, focus restoration, keyboard navigation and the targets of internal links. |
+| Experience | Checked nine waypoints and opened a role from the terrain. Checked nine roles, two bullets each, absence of draft labels, no project links and independent expansion. |
+| Credentials | Checked nine providers, 22 unique titles, swipe wraparound, forward navigation, shuffle, card overflow, single-card controls, clearance between the face and the arrows with tilt disabled, and a list with 21 links. The Postman link is unavailable. |
+| Beyond Code | Decoded both photographs and changed the image using both the photo surface and the caption button. |
+| Projects | Checked the heading preview and opened all eleven descriptions. Tested a voice service interruption and retry, pixel inspection and a custom filter, single-event queue recovery, message sorting and pinning. Exercised all seven smaller examples, including duplicate merging, independent releases and the monthly ID sequence. |
+| Contact and postcards | Checked five channels, copied the displayed email address using a mock clipboard and tested guestbook validation, saving, reloading, clearing and preparing an email with an ampersand and a selected stamp. The preview script exercises all three postcards. The production suite checks that fictional entries are absent. |
+| Accessibility | Axe found no violations in seven scans covering the initial and expanded page on desktop and phone, desktop menu, phone guestbook and phone moonlight cover. The suite also recorded the main reading order for each viewport. |
+| Rendering | No page or console errors, failed asset responses or unexpected horizontal overflow were reported. |
 
 ## Visual review
 
-The preview script captured 320 × 568, 360 × 740, 390 × 844, 667 × 375, 768 × 1024, 820 × 1180, 1024 × 768, 1280 × 720, 1440 × 900 and 1920 × 1080. All chapters were captured at 390, 820 and 1440 pixels wide. Changes from the visual review include the phone crop, smaller masthead at 320 pixels, a separate landscape composition, a solid masthead while scrolling and repositioning the ticket, print link and open sheet to keep the climber visible.
+The preview script captured 320 × 568, 360 × 740, 390 × 844, 667 × 375, 768 × 1024, 820 × 1180, 1024 × 768, 1280 × 720, 1440 × 900 and 1920 × 1080. Chapter captures use 320, 390, 820 and 1440 pixels wide. A separate pass captured Dawn, Daylight, Golden hour, Sunset and Moonlight on desktop and phone. The mobile composition places the text above the summit and keeps the climber clear of both rows of links.
 
-## Local performance samples
+For solid colours, the secondary demo text measures 11.0 to 1 against the panel, the “Seven more studies” link measures 9.4 to 1 against its background, and the next phase in the sun prompt measures 9.6 to 1. These checks use the CSS colours and exclude imagery and gradients.
 
-Ranges from two local production runs with separate browser contexts and no network or CPU throttling. Mobile and tablet use touch emulation at 2× device scale. The tablet uses reduced motion. The web-vitals library runs in the test harness only. Initial rendering and a short interaction sequence with the project sheet, first study link, cover return and menu were sampled before the accessibility checks. Server image caches can be warm. The second run shared the test machine with the visual review.
+## Local performance
+
+The final production run used fresh browser contexts without CPU or network throttling. Phone and tablet used emulated touch and 2× device scale. The tablet started with reduced motion. The test harness sampled web-vitals after the light controls and menu interactions, before the rest of the page tests. Server caches may have been warm.
 
 | Viewport | FCP | LCP | Sampled INP | CLS |
 | --- | ---: | ---: | ---: | ---: |
-| 1440 × 900 | 324–448 ms | 336–464 ms | 56 ms | 0.00015 |
-| 390 × 844 | 188–336 ms | 188–336 ms | 40–80 ms | 0 |
-| 820 × 1180 | 204–252 ms | 204–252 ms | 56–64 ms | 0 |
+| 1440 × 900 | 364 ms | 396 ms | 96 ms | 0 |
+| 390 × 844 | 216 ms | 216 ms | 72 ms | 0 |
+| 820 × 1180 | 340 ms | 340 ms | 72 ms | 0 |
 
-Encoded JavaScript response bodies during the opening interaction totaled about 154 KiB. The optimized cover response measured 294 KiB. The smaller studies load on first expansion. The synthetic image is generated once near the viewport and its source pixels are reused on each filter change. There is no permanent drawing loop.
+The menu button was the slowest sampled interaction at all three sizes. These local timings can vary between runs.
 
-A separate 60-frame desktop sample interrupted the voice service once every 15 frames. Scheduling averaged 59 frames per second with a 17 ms 95th-percentile frame interval. This measures frame delivery in one scenario on the test machine. It does not assess every animation or real devices.
+Encoded response bodies for the opening sequence totaled about 156 KiB for JavaScript and 311 KiB for cover assets. A separate 60-frame desktop sample interrupted the voice service every 15 frames. It averaged 60 frames per second with a 17 ms 95th-percentile frame interval. This measurement covers only that interaction.
 
-## Limits and reproduction
+## Reproduction and limits
 
-Run the [README commands](../README.md) to reproduce the checks. `scripts/qa.mjs` records metrics, screenshots, accessibility snapshots and axe results under `.next/qa`. `scripts/preview.mjs` records visual comparisons in `.next/preview`.
+Follow the [README commands](../README.md). The production suite records metrics, screenshots, reading order and axe results under `.next/qa`. The visual preview script writes to `.next/preview`.
 
-Field percentiles require a deployed site and representative visitor traffic. Physical phones, Safari, Firefox, assistive speech output, email clients and production hosting remain untested. Automated checks and reading-order inspection do not establish full accessibility conformance. The [content audit](content-audit.md) records external page checks, unresolved claims and the unavailable credential link.
+Physical devices, Safari, Firefox, screen reader speech, email delivery and production hosting remain untested. Automated checks cannot establish full accessibility conformance. Field percentiles require representative visitor traffic. See the [content audit](content-audit.md) for external link checks and claims awaiting verification.

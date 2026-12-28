@@ -1,19 +1,12 @@
 import { useState } from "react";
-import { useRecord } from "./trace";
 import type { Illustration } from "@/content/projects";
 
 function Medico() {
-  const record = useRecord();
   const [revision, setRevision] = useState(1);
   const [read, setRead] = useState(1);
   function show(version: number, snapshot: number) {
     setRevision(version);
     setRead(snapshot);
-    record(
-      "cross",
-      version === snapshot ? "Both up to date" : "REST behind by " + (version - snapshot),
-      version - snapshot + 1,
-    );
   }
   return (
     <>
@@ -38,7 +31,6 @@ function Medico() {
   );
 }
 function Roster() {
-  const record = useRecord();
   const [month, setMonth] = useState("03");
   const [counts, setCounts] = useState<Record<string, number>>({ "03": 1 });
   const n = counts[month] ?? 0;
@@ -46,7 +38,6 @@ function Roster() {
     const next = (counts[m] ?? 0) + 1;
     setMonth(m);
     setCounts({ ...counts, [m]: next });
-    record("roster", "P2025" + m + String(next).padStart(3, "0"), next + Number(m));
   }
   return (
     <>
@@ -68,7 +59,6 @@ function Roster() {
   );
 }
 function Terminal() {
-  const record = useRecord();
   const [line, setLine] = useState(0);
   const responses = [
     "Waiting for a command…",
@@ -78,11 +68,6 @@ function Terminal() {
   ];
   function send(n: number) {
     setLine(n);
-    record(
-      "prompt",
-      ["Session started", "Fallback model", "Feedback requested", "Session closed"][n],
-      n * 3,
-    );
   }
   return (
     <>
@@ -106,7 +91,6 @@ function Terminal() {
   );
 }
 function Trends() {
-  const record = useRecord();
   const [hour, setHour] = useState(0);
   const counts = [
     [18, 11, 8],
@@ -134,7 +118,6 @@ function Trends() {
             aria-pressed={h === hour}
             onClick={() => {
               setHour(h);
-              record("trend", "Snapshot at " + (10 + h) + ":00", h * 4);
             }}
           >
             {10 + h}:00
@@ -149,7 +132,6 @@ function Trends() {
   );
 }
 function Vacancies() {
-  const record = useRecord();
   const [join, setJoin] = useState(false);
   const jobs = ["Python · Chennai", "Python · Chennai", "SRE · Pune"];
   return (
@@ -165,7 +147,6 @@ function Vacancies() {
         <button
           onClick={() => {
             setJoin(!join);
-            record("postings", join ? "3 raw vacancies" : "2 distinct jobs", join ? 3 : 2);
           }}
         >
           {join ? "Split sources" : "Merge duplicates"}
@@ -177,7 +158,6 @@ function Vacancies() {
   );
 }
 function Services() {
-  const record = useRecord();
   const [versions, setVersions] = useState([1, 1, 1]);
   return (
     <>
@@ -188,7 +168,6 @@ function Services() {
             onClick={() => {
               const updated = versions.map((v, j) => (i === j ? v + 1 : v));
               setVersions(updated);
-              record("commerce", name + " v" + updated[i], updated[i] + i);
             }}
           >
             {name}
@@ -201,17 +180,11 @@ function Services() {
   );
 }
 function Pickup() {
-  const record = useRecord();
   const [device, setDevice] = useState("Phone");
   const [day, setDay] = useState("");
   function select(item: string, slot: string) {
     setDevice(item);
     setDay(slot);
-    record(
-      "cycle",
-      item + " · " + (slot || "classified"),
-      (item === "Phone" ? 0 : 4) + ["", "Tue", "Thu"].indexOf(slot) + 1,
-    );
   }
   return (
     <>

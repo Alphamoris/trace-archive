@@ -1,6 +1,6 @@
 # Artwork
 
-The cover is an original illustration made with the built-in image generation tool, served from `public/ascent.webp`. The fictional climber is a scale reference. The monogram, engraved project marks, role connections, credential seal, postmarks and visitor edition are original SVG code. The vision study builds a synthetic grayscale image in Canvas and computes each filter locally. No images from the old portfolio are used.
+The cover is an original illustration made with the built-in image generation tool, served from `public/ascent.webp`. The fictional climber is a scale reference. The Pegasus logo comes from the owner's `public/pegasus1.jpg`. An SVG filter maps the mountain values to five palettes and isolates the orange sun and jacket. The cursor, project marks, trail markers and postmarks are original SVG code. The vision study builds a synthetic grayscale image in Canvas and computes each filter locally. No images from the old portfolio are used.
 
 ## Cover prompt
 
@@ -8,6 +8,24 @@ Stylized concept. A fine-art panoramic mountainscape, ultra wide 2.15:1 aspect, 
 
 ## Beyond Code
 
-The built-in image generation tool produced the illustrative team ascent in `public/traverse.webp` with the following prompt.
+The owner supplied the event photographs. The album uses `public/por4.jpg` at the hackathon memory wall and `public/por5.jpg` beside the illuminated sign. Captions describe the photographs without implying an employment relationship. A small football play beside the title responds to focus and hover on the album. In Projects, the heading reuses the mark of the highlighted study in a viewfinder.
 
-Stylized concept. A poetic editorial landscape art print for a mountaineering field journal, slightly horizontal, landscape 4:3. The subject is a team of six tiny silhouetted hiking figures in single file roped together on a steep jagged snow ridge, climbing from lower left to upper right, one in a bright vermilion orange parka, one planting a bright vermilion pennant at the summit. They are small but crisp, varied, each in climbing gear. Tiny flecks of red. Pure black and warm pale ivory alpine peaks in background dissolve into pale creamy paper fog, sense of rarefied atmosphere. Exquisite vintage 1950s alpine film photograph printed in black ink plus a single spot color, vivid vermilion orange, on warm ivory paper. Punchy high-contrast black shadows, close-up visible gritty halftone stippling and etched rocky texture, dithered black heavy diagonal foreground cliff. Japanese minimalism and Swiss modernist risograph. Asymmetric, great use of negative space. No sun, no trees, no lettering, no typography, no frames, no borders, no captions, no UI, no logo, no graphic motifs. Full bleed artwork only.
+## Playing card
+
+The built-in image generator produced the spade artwork for `public/summit-ace.webp`. An engraved summit, tiny hiker and vermilion sun echo the cover. The court markings, provider, title, dates and links are separate HTML. The card backs and nine sets of chips are CSS.
+
+## Night at the refuge
+
+The built-in image generator produced the night landscape in `public/refuge.webp` (1942 × 809). The distant mountains repeat the etched lines of the cover in midnight blue. A path leads to a cabin with orange windows. The illustration is decorative. The cabin extends the hit area of the email link, and its windows brighten on hover or keyboard focus.
+
+## Experience and Feedback illustrations
+
+The built-in image generator produced the original artwork for [the ridge](../public/ridgeline.webp) and the three postcard prints [Gondola](../public/gondola.webp), [Lake](../public/lake.webp) and [Rail](../public/rail.webp). The ridge uses a separate interactive SVG overlay. The postcard sheet was split into three WebP files. The postal cancellation and type are separate UI elements.
+
+### Ridge prompt
+
+An isolated, strikingly realistic Himalayan mountain massif as a finely detailed steel plate engraving printed in icy silver-blue white ink on pure black paper (#000000), aspect ratio 5:4 landscape. Just the mountain, fills the canvas. One dominant awe-inspiring sharp snow-covered craggy peak just right of center at 57% width, summit at 12% height, smaller crags to the left and foothills and ridges sweeping to the sides, very steep, irregular knife-edge skyline like a dramatic north face, with a naturally zigzagging snowy arête descending towards the viewer from the high summit down the central face into sprawling glacial foothills at the bottom. Black untouched sky. Beautiful raking light on the upper left planes and luminous crisp snow fields against deep black shadow, tiny hatch pen engraving lines and grain give a vintage banknote print texture from a 1930s alpine expedition book, at a distance it looks like a high resolution photo. No lines of any kind drawn over the mountain, no paths, no text, no sun, no clouds, no stars, no climbers, no badges, no border, no labels. Fade out into the black background at the base and the far left and right edges.
+
+### Postcard prompt
+
+Create a production art asset sheet, a triptych in a wide 2:1 landscape canvas. EXACTLY THREE equal-width tall panels side by side edge to edge, each is a complete 2:3 portrait full bleed travel poster illustration, touching at 1/3 and 2/3 of the width. No gutters, no border, no typography of any kind. A set of three gorgeous premium midcentury alpine travel postcard illustrations of the Himalayas, limited palette of vivid vermilion, rich midnight navy, parchment ivory and dusty teal with tactile fine stippled ink texture and slight risograph grain. Strong graphic silhouettes, sharply articulated snowy rocky peaks. Designed like beautiful vintage Swiss rail posters, mature and atmospheric. LEFT THIRD: a small vermilion-red alpine cable car suspended high above a sunlit glacier, huge jagged snowy mountain behind it, ivory sky, foothills with dark pines at bottom. CENTER THIRD: evening alpenglow orange sky, a small tent glowing warm vermilion by a quiet turquoise mirror lake, rocky shore and enormous navy cliff and reflection. RIGHT THIRD: rich dark navy starry night sky with a golden crescent moon, icy blue snow peaks, a tiny mountain railway with orange-lit windows crossing a dark arched viaduct in the lower third. Each panel is independent. Absolutely no writing, letters, numbers, graphic icons, frames, watermarks or mockups anywhere.

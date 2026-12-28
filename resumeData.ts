@@ -681,3 +681,43 @@ export const achievements: Achievement[] = [
     organization: 'Bengaluru United Football Club'
   }
 ];
+
+export type FeedbackEntry = {
+  author: string;
+  connection: string;
+  excerpt: string;
+  date: string;
+  print: "gondola" | "lake" | "rail";
+  source?: string;
+  roleId?: string;
+  previewOnly?: boolean;
+};
+
+export const feedback: readonly FeedbackEntry[] = [
+  {
+    author: "Shivam",
+    connection: "Manager, Brihat Infotech",
+    roleId: "brihat",
+    date: "2026-08-30",
+    print: "gondola",
+    excerpt: "His ability to connect business goals with software architecture is a standout strength, making him a highly dependable and promising professional.",
+    source: "https://alphamoris.dev/#guestbook",
+  },
+  // Fictional layout examples for next dev. Replace with approved notes before publishing.
+  {
+    previewOnly: true,
+    author: "Mira",
+    connection: "Project teammate",
+    date: "2026-05-19",
+    print: "lake",
+    excerpt: "When our demo broke, Dhanush drew the whole request on a whiteboard. We found the missing step together. I still use that drawing with new teammates.",
+  },
+  {
+    previewOnly: true,
+    author: "Arun",
+    connection: "Workshop participant",
+    date: "2026-02-07",
+    print: "rail",
+    excerpt: "I came in with a bug and left knowing how to write the test that caught it. That was the best part of pairing with Dhanush.",
+  },
+];

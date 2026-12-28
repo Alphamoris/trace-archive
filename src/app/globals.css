@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f8f0e2;
-  --ink: #1c1b18;
+  --paper: #f6f4ed;
+  --ink: #14151c;
   --flare: #f64614;
   --rule: #211e193d;
   --fine: #625d53;
@@ -96,8 +96,19 @@ dialog[open] {
   );
 }
 .mark {
-  width: 56px;
-  height: auto;
+  display: inline-block;
+  width: 68px;
+  aspect-ratio: 1.88;
+  filter: url("#pegasus-ink");
+}
+.mark:before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: currentColor;
+  mask: url("/pegasus1.jpg") center 55% / 132% auto no-repeat;
+  mask-mode: luminance;
 }
 .skip {
   position: fixed;
@@ -119,6 +130,7 @@ dialog[open] {
   gap: clamp(22px, 3vw, 56px);
 }
 .masthead {
+  background: var(--paper);
   position: fixed;
   inset: 0 0 auto;
   z-index: 5;
@@ -140,6 +152,7 @@ dialog[open] {
   align-items: center;
 }
 .brand {
+  white-space: nowrap;
   margin-right: auto;
   gap: 17px;
   font-weight: 650;
@@ -147,9 +160,11 @@ dialog[open] {
   letter-spacing: -0.05em;
 }
 .brand .mark {
-  transition: color 0.24s;
+  transition: transform 0.32s var(--ease);
 }
-.brand:hover .mark,
+.brand:hover .mark {
+  transform: translate(2px, -2px) rotate(-6deg);
+}
 .touch-link:hover {
   color: #ad310c;
 }
@@ -315,14 +330,14 @@ details[open] > summary .plus {
   }
   .brand {
     font-size: 15px;
-    gap: 11px;
+    gap: 8px;
   }
   .mark {
-    width: 44px;
+    width: 49px;
   }
   .menu-button {
     height: 41px;
-    padding-inline: 17px;
+    padding-inline: 14px;
     font-size: 14px;
     gap: 12px;
   }
@@ -338,5 +353,18 @@ details[open] > summary .plus {
     scroll-behavior: auto !important;
     animation: none !important;
     transition: none !important;
+  }
+}
+
+@media (max-width: 350px) {
+  .masthead,
+  .menu-top {
+    gap: 8px;
+  }
+  .brand {
+    font-size: 14px;
+  }
+  .brand .mark {
+    width: 42px;
   }
 }

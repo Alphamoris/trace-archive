@@ -2,10 +2,13 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import "./cover.css";
+import "./cursor.css";
 import "./chapters.css";
+import "./credentials.css";
 import "./studies.css";
 import "./workshop.css";
-import "./print.css";
+import "./correspondence.css";
+import "./motion.css";
 
 const archivo = localFont({
   src: "../../node_modules/@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2",
@@ -21,19 +24,19 @@ const plex = localFont({
   display: "swap",
 });
 
-const title = "Alpha Moris — Dhanush Kumar S · Software Engineer";
+const title = "Dhanush Kumar S · Software Engineer — Alphamoris";
 const description =
-  "Explore The Trace Archive, Dhanush Kumar S’s field notes on backend engineering, AI systems, cloud infrastructure and community.";
+  "Dhanush Kumar S builds backend services, AI systems and cloud infrastructure. Try eleven interactive engineering projects on Alphamoris.";
 export const metadata: Metadata = {
   metadataBase: new URL("https://alphamoris.dev"),
   title,
   description,
   authors: [{ name: "Dhanush Kumar S" }],
   alternates: { canonical: "/" },
-  openGraph: { title, description, url: "/", type: "website", siteName: "The Trace Archive" },
+  openGraph: { title, description, url: "/", type: "website", siteName: "Alphamoris" },
   twitter: { card: "summary_large_image", title, description },
 };
-export const viewport: Viewport = { themeColor: "#f9efdf" };
+export const viewport: Viewport = { themeColor: "#fbf1df" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

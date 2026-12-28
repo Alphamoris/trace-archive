@@ -1,11 +1,15 @@
+import type { CSSProperties } from "react";
 import type { Illustration } from "@/content/projects";
 
-// The same printing blocks appear in the cover, study index and the downloaded SVG.
 // Each block fits a 100 unit square. Its density or displacement follows the experiment.
 export function Block({ id, value = 3 }: { id: Illustration; value?: number }) {
   const amount = Math.min(12, Math.max(0, value));
   function lines(count: number, draw: (i: number) => React.ReactNode) {
-    return Array.from({ length: count }, (_, i) => <g key={i}>{draw(i)}</g>);
+    return Array.from({ length: count }, (_, i) => (
+      <g key={i} className="strand" style={{ "--n": i } as CSSProperties}>
+        {draw(i)}
+      </g>
+    ));
   }
   switch (id) {
     case "signal":
@@ -111,7 +115,15 @@ export function Block({ id, value = 3 }: { id: Illustration; value?: number }) {
   }
 }
 
-export function Diagram({ id, value }: { id: Illustration; value?: number }) {
+export function Diagram({
+  id,
+  value,
+  symbol,
+}: {
+  id: Illustration;
+  value?: number;
+  symbol?: string;
+}) {
   return (
     <svg
       viewBox="0 0 100 100"
@@ -121,7 +133,9 @@ export function Diagram({ id, value }: { id: Illustration; value?: number }) {
       stroke="currentColor"
       strokeWidth="1.3"
     >
-      <Block id={id} value={value} />
+      <g id={symbol} data-art={id} className="engraving">
+        <Block id={id} value={value} />
+      </g>
     </svg>
   );
 }

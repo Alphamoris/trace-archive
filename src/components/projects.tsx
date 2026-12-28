@@ -1,10 +1,10 @@
 import { type Case, cases } from "@/content/projects";
+import { Block, Diagram } from "./diagram";
 import { Voice } from "./voice";
 import { Vision } from "./vision";
 import { Stream } from "./stream";
 import { Inbox } from "./inbox";
 import { SmallStudy } from "./small-study";
-import { ProofLink } from "./trace";
 import { Arrow, Heading, External } from "./marks";
 
 function ProjectNote({ work }: { work: Case }) {
@@ -42,14 +42,39 @@ const others = cases.filter((work) => !(work.illustration in features));
 export function Projects() {
   return (
     <section className="plate night" id="projects" aria-labelledby="projects-title">
-      <Heading id="projects" note={cases.length + " engineering studies"} />
+      <Heading id="projects" note={cases.length + " engineering studies"}>
+        <svg
+          className="viewfinder"
+          viewBox="0 0 100 100"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth=".68"
+        >
+          <path d="M0 9V0H9M91 0H100V9M100 91V100H91M9 100H0V91" />
+          <g className="engraving" data-art="cycle">
+            <Block id="cycle" />
+          </g>
+          {featured.map(({ work }) => (
+            <use key={work.illustration} href={"#symbol-" + work.illustration} />
+          ))}
+        </svg>
+      </Heading>
       <div className="preface">
-        <p>Take a system apart.</p>
-        <p>
-          Try the working examples below. Your last result from each study becomes part of a{" "}
-          <a href="#print">downloadable print</a>. Everything runs in this tab.
-        </p>
+        <p>Interactive demos</p>
+        <a href="#more-studies">
+          Seven more studies <Arrow angle={90} />
+        </a>
       </div>
+      <nav className="project-index" aria-label="Featured projects">
+        {featured.map(({ work }) => (
+          <a key={work.illustration} href={"#" + work.illustration}>
+            <Diagram id={work.illustration} symbol={"symbol-" + work.illustration} />
+            <span>{work.title}</span>
+            <Arrow angle={45} />
+          </a>
+        ))}
+      </nav>
       {featured.map(({ work, Machine }) => (
         <article id={work.illustration} className="feature" key={work.name}>
           <div className="project-copy">
@@ -75,11 +100,10 @@ export function Projects() {
             <div className="machine">
               <Machine />
             </div>
-            <ProofLink id={work.illustration} />
           </div>
         </article>
       ))}
-      <h3 className="subhead meta">
+      <h3 className="subhead meta" id="more-studies">
         Smaller experiments <span>05 — {cases.length}</span>
       </h3>
       {others.map((work, i) => (

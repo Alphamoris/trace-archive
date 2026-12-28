@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import { useRecord } from "./trace";
 
 const turns = [
   ["Are you there?", "I’m listening."],
@@ -28,20 +27,14 @@ function waveform(text: string, index: number) {
 export function Voice() {
   const [stop, setStop] = useState(-1);
   const [turn, setTurn] = useState(0);
-  const record = useRecord();
+  const [delay, setDelay] = useState(390);
+  const durations = [180, delay, 240];
+  const elapsed = durations.slice(0, stop < 0 ? 3 : stop).reduce((a, b) => a + b, 0);
   const [input, answer] = turns[turn];
-  function update(breakAt: number, nextTurn: number) {
+  function update(breakAt: number, nextTurn: number, modelMs = delay) {
+    setDelay(modelMs);
     setStop(breakAt);
     setTurn(nextTurn);
-    record(
-      "signal",
-      breakAt < 0
-        ? nextTurn
-          ? "Context recalled"
-          : "Reply delivered"
-        : services[breakAt] + " offline",
-      breakAt < 0 ? 9 + nextTurn : breakAt * 3,
-    );
   }
   return (
     <div className="voice">
@@ -54,13 +47,41 @@ export function Voice() {
           <g key={i} transform={"translate(" + i * 195 + " 0)"}>
             <path d="M0 74H180" stroke="#827b6e" strokeDasharray="2 4" />
             {stop < 0 || stop > i ? (
-              <path
-                className="sound"
-                key={turn + "-" + stop}
-                d={waveform(part, i)}
-                stroke={i === 1 ? "#faf1df" : "#ff5922"}
-                style={{ animationDelay: i * 145 + "ms" }}
-              />
+              i === 1 ? (
+                <g key={answer} className="sound" style={{ animationDelay: "145ms" }}>
+                  {answer.split(" ").map((word, j, words) => (
+                    <g
+                      key={j}
+                      transform={"translate(0 " + (74 + (j - (words.length - 1) / 2) * 28) + ")"}
+                    >
+                      <rect
+                        x={12 + j * 8}
+                        y="-13"
+                        width={word.length * 11 + 23}
+                        height="25"
+                        fill="var(--paper)"
+                      />
+                      <text
+                        x={22 + j * 8}
+                        y="5"
+                        fontSize="17"
+                        fontFamily="monospace"
+                        fill="var(--ink)"
+                      >
+                        {word}
+                      </text>
+                    </g>
+                  ))}
+                </g>
+              ) : (
+                <path
+                  className="sound"
+                  key={turn + "-" + stop}
+                  d={waveform(part, i)}
+                  stroke={i === 1 ? "#faf1df" : "#ff5922"}
+                  style={{ animationDelay: i * 145 + "ms" }}
+                />
+              )
             ) : stop === i ? (
               <path d="M68 52l44 44m0-44L68 96" stroke="#ff703f" strokeWidth="3" />
             ) : null}
@@ -86,6 +107,32 @@ export function Voice() {
             <span className="sr-only">{stop === i ? "Reconnect" : "Disconnect"}</span>
           </button>
         ))}
+      </div>
+      <div className="latency">
+        <label className="meta">
+          Model delay · {delay} ms
+          <input
+            type="range"
+            min={60}
+            max={1200}
+            step={30}
+            value={delay}
+            onChange={(e) => update(stop, turn, e.target.valueAsNumber)}
+          />
+        </label>
+        <div className="timing" aria-hidden="true">
+          {durations.map((ms, i) => (
+            <i key={i} data-off={stop >= 0 && i >= stop} style={{ flexGrow: ms }} />
+          ))}
+        </div>
+        <small>
+          Example timing · {elapsed} ms completed{stop < 0 ? "" : " before failure"}
+        </small>
+        <small>
+          {durations
+            .map((ms, i) => services[i] + " " + (stop >= 0 && i >= stop ? "—" : ms + " ms"))
+            .join("  /  ")}
+        </small>
       </div>
       <div className="machine-result" role="status">
         {stop >= 0 ? (

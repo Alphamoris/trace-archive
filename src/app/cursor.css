@@ -1,0 +1,209 @@
+.precision {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  html[data-precision]:not(:has(dialog[open])) {
+    &,
+    & :is(a, button, summary, [data-cue]) {
+      cursor: none !important;
+    }
+    & .precision {
+      display: block;
+    }
+  }
+}
+.precision {
+  position: fixed;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+  z-index: 999;
+  color: #151619;
+  --sx: 14px;
+  --sy: 15px;
+  will-change: transform;
+}
+.precision[data-left] {
+  --sx: calc(-100% - 14px);
+}
+.precision[data-above] {
+  --sy: calc(-100% - 12px);
+}
+.precision :is(.nib, .cue, .lens),
+.precision:before {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.precision .nib {
+  width: 21px;
+  height: 24px;
+  translate: -1px -1px;
+  filter: drop-shadow(0 1px 1px #0005);
+  transform-origin: 1px 1px;
+  transition:
+    scale 0.16s,
+    opacity 0.16s;
+}
+.precision:before {
+  content: "";
+  width: 9px;
+  aspect-ratio: 1;
+  border: 1px solid #151619;
+  background: #ff5a1d;
+  box-shadow: 0 0 0 1.5px #fff6e6;
+  translate: -50% -50%;
+  border-radius: 50%;
+  transition:
+    scale 0.16s,
+    rotate 0.28s,
+    border-radius 0.25s;
+}
+.precision .cue {
+  translate: var(--sx) var(--sy);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  min-width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #151619;
+  background: #ff632c;
+  box-shadow:
+    0 0 0 1px #fffaefb3,
+    0 3px 10px #10132033;
+  transform-origin: top left;
+  transition:
+    scale 0.21s var(--ease),
+    opacity 0.14s,
+    border-radius 0.25s,
+    background-color 0.22s,
+    color 0.22s;
+}
+.precision[data-left] .cue {
+  transform-origin: top right;
+}
+.precision[data-above] .cue {
+  transform-origin: bottom left;
+}
+.precision .cue span:empty {
+  display: none;
+}
+.precision[data-mode="point"]:before,
+.precision:not([data-mode="point"]) .nib,
+.precision:is([data-mode="point"], [data-mode="ink"], [data-mode="lens"]) .cue,
+.precision:not([data-mode="lens"]) .lens {
+  opacity: 0;
+  scale: 0;
+}
+.precision[data-mode="ink"]:before,
+.precision .pencil {
+  display: none;
+}
+.precision[data-mode="ink"] .pencil {
+  display: block;
+  position: absolute;
+  left: -2px;
+  top: -34px;
+  width: 36px;
+  transform-origin: 2px 34px;
+  filter: drop-shadow(1px 2px 1px #14151c33);
+  animation: sketch-in 0.42s var(--ease);
+}
+.precision[data-mode="ink"][data-down] .pencil {
+  rotate: -9deg;
+}
+@keyframes sketch-in {
+  from {
+    rotate: -24deg;
+    scale: 0.62;
+  }
+}
+.precision:is(
+    [data-mode="light"],
+    [data-mode="menu"],
+    [data-mode="close"],
+    [data-mode="external"],
+    [data-mode="email"]
+  )
+  .cue {
+  background: var(--ink);
+  color: #fff9eb;
+}
+.precision:is([data-mode="menu"], [data-mode="copy"], [data-mode="photo"], [data-mode="external"])
+  .cue {
+  border-radius: 6px;
+}
+.precision:is([data-mode="deal"], [data-mode="shuffle"]) .cue {
+  background: #fff0c5;
+  border-radius: 4px;
+  rotate: -12deg;
+  height: 38px;
+}
+.precision[data-mode="light"] .cue {
+  border-radius: 22px;
+  padding: 0 12px;
+  gap: 9px;
+  height: 36px;
+}
+.precision[data-mode="light"] span {
+  font-size: 10px;
+}
+.precision[data-mode="light"] svg {
+  color: #ff804a;
+  animation: shift-light 0.55s ease-in-out 2 alternate;
+}
+@keyframes shift-light {
+  to {
+    translate: 4px;
+  }
+}
+.precision[data-down] .cue {
+  scale: 0.85;
+}
+.precision[data-down]:before {
+  scale: 0.68;
+}
+.precision .lens {
+  translate: -50% -50%;
+  width: 136px;
+  height: 136px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 2px #151619,
+    0 0 0 3px #fff9eb,
+    0 5px 22px #0004;
+  transition:
+    scale 0.24s var(--ease),
+    opacity 0.14s;
+}
+.lens-image {
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-color: #0a0c10;
+  filter: url("#alpine-ink");
+}
+.precision[data-jacket] .lens-image {
+  filter: url("#alpine-loupe");
+}
+.precision .lens:before,
+.precision .lens:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  z-index: 1;
+  background: repeating-conic-gradient(#fff5e3 0deg 1deg, transparent 1deg 10deg);
+  mask: radial-gradient(closest-side, transparent 92%, black 93%);
+}
+.precision .lens:after {
+  background: repeating-conic-gradient(from -1deg, #ff5d20 0 2deg, transparent 2deg 90deg);
+  mask: radial-gradient(closest-side, transparent 80%, black 81%);
+}
+.precision[data-mode="lens"]:before {
+  z-index: 2;
+  width: 5px;
+}
