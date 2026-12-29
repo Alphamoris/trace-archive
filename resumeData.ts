@@ -16,7 +16,7 @@ export const personalInfo: PersonalInfo = {
   headline: "Tech nomad by choice. Builder by instinct.",
   summary: "Dhanush Kumar S builds AI infrastructure at Rackspace, shipped self-service APIs at Anakin and founded INGENIOUS, a community of 500+ developers.",
   about: "",
-  credentialStory: "Deploying AI agents on AWS got me thinking about who could access their data and how I’d recover it after a failure. That took me into cloud security and cyber resilience.",
+  credentialStory: "",
   interests: ["AI infrastructure", "Developer tools", "Open source", "Mentoring", "Football"],
   contact: {
     phone: "",
