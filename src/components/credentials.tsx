@@ -32,6 +32,7 @@ function SchoolSeal({ logo }: { logo: string }) {
 }
 
 export function Credentials() {
+  const location = education[0]?.location;
   return (
     <section className="plate" id="credentials" aria-labelledby="credentials-title">
       <div className="chapter-intro">
@@ -40,9 +41,12 @@ export function Credentials() {
       </div>
       <Catalogue entries={credentials} />
       <section className="education" aria-labelledby="education-title">
-        <h3 id="education-title" className="subhead meta">
-          Education <span>Chennai, India</span>
-        </h3>
+        <header className="education-heading">
+          <h3 id="education-title">Academic Background</h3>
+          {location && education.every((school) => school.location === location) && (
+            <p className="meta">{location}</p>
+          )}
+        </header>
         <div className="schools">
           {education.map((item) => {
             const [degree, score] = item.degree.split(", GPA: ");
