@@ -34,7 +34,8 @@ export default function Home() {
             name: profile.name,
             alternateName: "Alphamoris",
             url: "https://alphamoris.dev/",
-            jobTitle: "Software Engineer",
+            jobTitle: profile.profession,
+            description: profile.summary,
             sameAs: Object.values(profile.channels),
           }).replace(/</g, "\\u003c"),
         }}

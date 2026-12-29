@@ -211,7 +211,7 @@ export function Current() {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const surface = canvas.current!;
-    const image = surface.parentElement!.querySelector("img")!;
+    const image = surface.parentElement!.querySelector<HTMLImageElement>(":scope > img")!;
     function* prepareRiver() {
       const paint = yield* trace(image);
       return animateSurface(surface, 30, paint);

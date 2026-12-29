@@ -215,7 +215,7 @@ export function Navigation() {
               </a>
             ))}
           </nav>
-          <div className="meta">Alphamoris &nbsp; / &nbsp; Dhanush Kumar S</div>
+          <div className="meta">Alphamoris&nbsp;Inc</div>
         </div>
       </dialog>
     </>

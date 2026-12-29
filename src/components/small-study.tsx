@@ -13,14 +13,14 @@ export function SmallStudy({
   id,
   index,
   title,
-  question,
+  lead,
   field,
   children,
 }: {
   id: Illustration;
   index: number;
   title: string;
-  question: string;
+  lead: string;
   field: string;
   children: ReactNode;
 }) {
@@ -42,7 +42,7 @@ export function SmallStudy({
       </summary>
       <div className="study-inside">
         <div>
-          <p>{question}</p>
+          <p>{lead}</p>
           <div className="minor machine">
             <div className="machine-label meta">
               Working example <span>Sample data</span>

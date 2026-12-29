@@ -5,6 +5,10 @@ import { skyline } from "./skyline";
 
 const zoom = 1.92;
 const lensSize = 136;
+// Cache a border around the visible lens. Small pointer moves only translate
+// the two aligned prints, including during the transition.
+const overscan = 104;
+const tileSize = lensSize + 2 * overscan;
 const lean = Math.tan((26 * Math.PI) / 180);
 
 // The small tip always marks the actual click. The companion mark sits clear of the target.
@@ -30,12 +34,13 @@ const symbols = {
 function action(target: Element) {
   if (
     target.closest(
-      "dialog, input, textarea, select, [contenteditable], iframe, [aria-disabled=true], :disabled",
+      "dialog, input, textarea, select, [contenteditable], iframe, :disabled",
     )
   )
     return;
   const el = target.closest("summary, a[href], button");
   if (el instanceof HTMLElement) {
+    if (el.getAttribute("aria-disabled") === "true") return "point";
     if (el.dataset.cue) return el.dataset.cue;
     if (el.matches(".solar-disc")) return "light";
     if (el.matches("summary")) return el.parentElement?.hasAttribute("open") ? "close" : "open";
@@ -60,6 +65,7 @@ export function Cursor() {
     const node = host.current!;
     const glyph = node.querySelector("path[data-symbol]")!;
     const label = node.querySelector("span")!;
+    const tray = node.querySelector<HTMLElement>(".lens-tray")!;
     const lens = node.querySelector<HTMLCanvasElement>(".lens-image")!;
     const fadingLens = node.querySelector<HTMLCanvasElement>(".lens-previous")!;
     const ctx = lens.getContext("2d");
@@ -73,6 +79,7 @@ export function Cursor() {
       tracking = false,
       down = false;
     let hit: Element | null = null;
+    let headerChapter: string | undefined;
     let bounds: DOMRect | undefined;
     let measured: Element | undefined;
     let beam = NaN;
@@ -80,15 +87,23 @@ export function Cursor() {
     let current: HTMLCanvasElement | null = null;
     let outgoing: HTMLCanvasElement | null = null;
     let fade: Animation | undefined;
+    let tile: { left: number; top: number; bounds: DOMRect } | undefined;
 
     function syncPrints() {
       fade?.cancel();
       fade = undefined;
+      const before = current;
       current = landscape.hasAttribute("data-printed")
         ? landscape.querySelector<HTMLCanvasElement>(".range-current")
         : null;
       outgoing =
         current && landscape.querySelector<HTMLCanvasElement>(".mountain-print.range-previous");
+      // Finishing a dissolve only hides the old layer. Keep the incoming tile.
+      if (before === current && current && !outgoing) return;
+      tile = undefined;
+      if (!current) {
+        tray.style.width = tray.style.height = tray.style.transform = "";
+      }
       lens.toggleAttribute("data-printed", !!current);
       if (tracking && node.dataset.mode === "lens") queue();
     }
@@ -105,23 +120,43 @@ export function Cursor() {
       if (!current && (!mountain.complete || !mountain.naturalWidth)) return false;
       if (!ctx) return false;
       const box = measure(mountain);
-      const size = Math.round(lensSize * Math.min(window.devicePixelRatio, 2));
-      if (lens.width !== size) lens.width = lens.height = size;
-      ctx.clearRect(0, 0, size, size);
+      if (!box.width || !box.height) return false;
       if (current) {
-        // Copy only the small window beneath the pointer. The worker has already
-        // cut out the sky and applied the ink, including the hiker's jacket.
-        const sx = current.width / box.width;
-        const sy = current.height / box.height;
-        const w = (lensSize * sx) / zoom;
-        const h = (lensSize * sy) / zoom;
-        const left = (x - box.left) * sx - w / 2;
-        const top = (y - box.top) * sy - h / 2;
-        ctx.drawImage(current, left, top, w, h, 0, 0, size, size);
+        // Work in magnified CSS coordinates. Copy whole source pixels 1:1
+        // and let the compositor scale them once, at display resolution.
+        const px = (x - box.left) * zoom;
+        const py = (y - box.top) * zoom;
+        if (tile && tile.bounds === box) {
+          const dx = tile.left - px + lensSize / 2;
+          const dy = tile.top - py + lensSize / 2;
+          if (dx <= -1 && dy <= -1 && dx >= 1 - overscan * 2 && dy >= 1 - overscan * 2) {
+            tray.style.transform = `translate3d(${dx}px,${dy}px,0)`;
+            return true;
+          }
+        }
+        const sx = (box.width * zoom) / current.width;
+        const sy = (box.height * zoom) / current.height;
+        const width = Math.ceil(tileSize / sx) + 1;
+        const height = Math.ceil(tileSize / sy) + 1;
+        const left = Math.floor((px - tileSize / 2) / sx);
+        const top = Math.floor((py - tileSize / 2) / sy);
+        tile = { left: left * sx, top: top * sy, bounds: box };
+        tray.style.width = width * sx + "px";
+        tray.style.height = height * sy + "px";
+        const dx = tile.left - px + lensSize / 2;
+        const dy = tile.top - py + lensSize / 2;
+        tray.style.transform = `translate3d(${dx}px,${dy}px,0)`;
+
+        function copyTile(context: CanvasRenderingContext2D, layer: HTMLCanvasElement) {
+          const canvas = context.canvas;
+          if (canvas.width !== width) canvas.width = width;
+          if (canvas.height !== height) canvas.height = height;
+          context.clearRect(0, 0, width, height);
+          context.drawImage(layer, left, top, width, height, 0, 0, width, height);
+        }
+        copyTile(ctx, current);
         if (outgoing && old) {
-          if (fadingLens.width !== size) fadingLens.width = fadingLens.height = size;
-          old.clearRect(0, 0, size, size);
-          old.drawImage(outgoing, left, top, w, h, 0, 0, size, size);
+          copyTile(old, outgoing);
           // Join an in-flight fade at the same time, even on entry halfway through.
           // The compositor can finish the fade while the mouse is stationary.
           if (!fade) {
@@ -138,6 +173,9 @@ export function Cursor() {
         return true;
       }
       // Use the live SVG palette while prints are being prepared or unavailable.
+      const size = Math.round(lensSize * Math.min(window.devicePixelRatio, 2));
+      if (lens.width !== size) lens.width = lens.height = size;
+      ctx.clearRect(0, 0, size, size);
       const scale = (size / lensSize) * zoom;
       ridge ??= new Path2D(skyline);
       ctx.save();
@@ -152,6 +190,7 @@ export function Cursor() {
     function clear() {
       tracking = false;
       hit = null;
+      headerChapter = undefined;
       measured = undefined;
       down = false;
       cancelAnimationFrame(frame);
@@ -171,6 +210,16 @@ export function Cursor() {
         return;
       }
       if (mode === "point" && target.closest("[data-cue=swipe]")) mode = "swipe";
+      const area = target.closest(".plate, .masthead");
+      let section = area?.id;
+      if (area?.classList.contains("masthead")) {
+        // Use the menu's reading line while the fixed header covers the page.
+        // Reuse the result until scroll or layout changes invalidate it.
+        headerChapter ??= document
+          .elementFromPoint(innerWidth / 2, innerHeight * 0.4)
+          ?.closest(".plate")?.id ?? "";
+        section = headerChapter || undefined;
+      }
       const left = x > innerWidth - 164;
       const above = y > innerHeight - 55;
       if (title.contains(target)) {
@@ -185,7 +234,11 @@ export function Cursor() {
       if (!root.hasAttribute("data-precision")) root.dataset.precision = "";
       node.style.transform = "translate3d(" + x + "px," + y + "px,0)";
       node.toggleAttribute("data-down", down);
-      node.toggleAttribute("data-river", !!target.closest("#experience"));
+      if (node.dataset.section !== section) {
+        if (section) node.dataset.section = section;
+        else delete node.dataset.section;
+        node.toggleAttribute("data-river", section === "experience");
+      }
       node.toggleAttribute("data-left", left);
       node.toggleAttribute("data-above", above);
       if (node.dataset.mode !== mode) {
@@ -198,6 +251,7 @@ export function Cursor() {
     function queue() {
       // A stationary pointer can end up over a different element after scrolling or expanding.
       hit = null;
+      headerChapter = undefined;
       measured = undefined;
       if (tracking && !frame) frame = requestAnimationFrame(paint);
     }
@@ -260,13 +314,11 @@ export function Cursor() {
       <svg
         className="nib"
         viewBox="0 0 23 26"
-        fill="#ff602e"
-        stroke="#13161b"
         strokeWidth="1.25"
         strokeLinejoin="round"
       >
         <path d="M1 1L21 14L11 15L6 24Z" />
-        <path d="M1 1L11 15L6 24Z" fill="#fff9ed" stroke="none" />
+        <path d="M1 1L11 15L6 24Z" fill="white" stroke="none" />
       </svg>
       <div className="cue">
         <svg
@@ -284,8 +336,10 @@ export function Cursor() {
         <span className="meta" />
       </div>
       <div className="lens">
-        <canvas className="lens-image" width={lensSize} height={lensSize} />
-        <canvas className="lens-previous" width={lensSize} height={lensSize} />
+        <div className="lens-tray">
+          <canvas className="lens-image" width={lensSize} height={lensSize} />
+          <canvas className="lens-previous" width={lensSize} height={lensSize} />
+        </div>
       </div>
     </div>
   );

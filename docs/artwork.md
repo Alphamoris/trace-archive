@@ -10,11 +10,48 @@ Stylized concept. A fine-art panoramic mountainscape, ultra wide 2.15:1 aspect, 
 
 ## Beyond Code
 
-The owner supplied the event photographs. The album uses `public/por4.jpg` at the hackathon memory wall, `public/por5.jpg` beside the illuminated sign and `public/profile.jpg` at the lectern. Captions describe the photographs without implying an employment relationship. A small football play beside the title responds to focus and hover on the album. In Projects, the heading reuses the mark of the highlighted study in a viewfinder.
+The [journal](../resumeData.ts) pairs the TNSkills stage photo with two IndiaSkills portraits. The album opens each photograph individually. Paradox uses `ava5.jpg`, INGENIOUS uses `DSC_4634.JPG` and the hackathon story includes the Genie finalist photo. The Bengaluru United entry shows [Dhanush Kumar S on the pitch](../public/dhanush-kumar-s-football.jpg).
 
 ## Playing card
 
 The built-in image generator produced the spade artwork for `public/summit-ace.webp`. An engraved summit, tiny hiker and vermilion sun echo the cover. The court markings, provider, title, dates and links are separate HTML. Four more suits frame the lake, railway, gondola and ridgeline prints with SVG cutouts. The nine sets of chips use CSS.
+
+## Credential artwork
+
+The 22 `badgeImage` fields in `resumeData.ts` use local copies of the artwork linked in the résumé. Some credentials share a badge. To update one independently, place the new image in `public/credentials/` and change that record’s `badgeImage`. The verification links are separate.
+
+### Original image links
+
+- [aws-cloud-101.png](https://images.credly.com/images/e51a8579-188d-4363-8ed1-12ad164ef57b/blob)
+- [aws-generative-ai.png](https://images.credly.com/images/52c6e5ac-9516-4944-a4df-e31b23c9bbf2/blob)
+- [aws-machine-learning.png](https://images.credly.com/images/1a634b4e-3d6b-4a74-b118-c0dcb429e8d2/image.png)
+- [aws-security.png](https://images.credly.com/images/53acdae5-d69f-4dda-b650-d02ed7a50dd7/image.png)
+- [aws-solutions-architect.png](https://images.credly.com/images/2d84e428-9078-49b6-a804-13c15383d0de/image.png)
+- [google.png](https://www.gstatic.com/images/branding/product/2x/googleg_48dp.png)
+- [mckinsey-forward.png](https://images.credly.com/images/94f4180f-4139-4529-9cd1-c5ae95b12f5f/blob)
+- [meta.svg](https://cdn.simpleicons.org/meta/0866FF)
+- [microsoft-associate.svg](https://learn.microsoft.com/en-us/media/learn/certification/badges/microsoft-certified-associate-badge.svg?branch=main)
+- [microsoft-expert.svg](https://learn.microsoft.com/en-us/media/learn/certification/badges/microsoft-certified-expert-badge.svg?branch=main)
+- [mongodb-dba.png](https://images.credly.com/images/395e38b5-2a2e-49aa-9416-df8f5619399d/image.png)
+- [mongodb-genai.png](https://images.credly.com/images/30544d11-edec-4ea2-849c-7bf742e101ef/blob)
+- [palantir.svg](https://cdn.simpleicons.org/palantir/000000)
+- [postman.svg](https://cdn.simpleicons.org/postman/FF6C37)
+- [rubrik-rccs.png](https://images.credly.com/images/d5fb69a6-122b-4345-a046-a6ddab8896e8/blob)
+- [rubrik-rcrs.png](https://images.credly.com/images/2e57045b-6d0e-4d03-b33e-80d8ab70c1f6/blob)
+- [rubrik-rcsa.png](https://images.credly.com/images/47078d91-9a87-4283-8c89-e45f2186a95b/image.png)
+- [rubrik-rtp.png](https://images.credly.com/images/1da94981-9f5e-409a-8582-c9c08cd4ff6e/LOGO_Rubrik_RTP_20210728_v1_.png)
+
+### Provider chips
+
+Palantir and McKinsey.org use their résumé artwork, including the Forward badge. The other chips use separate marks in `public/credentials/providers/` to keep fine lettering off the small buttons. The Microsoft, Rubrik and MongoDB icons were converted from ICO to PNG.
+
+- [AWS](https://a0.awsstatic.com/libra-css/images/logos/aws_logo_smile_179x109.png)
+- [Microsoft](https://www.microsoft.com/favicon.ico?v2)
+- [Rubrik](https://developer.rubrik.com/assets/favicon.ico)
+- [MongoDB](https://www.mongodb.com/favicon.ico)
+- [Meta](https://static.xx.fbcdn.net/rsrc.php/yf/r/-7pQO6hUGK_.svg)
+- [Coursera](https://d3njjcbhbojbot.cloudfront.net/web/images/favicons/apple-touch-icon-v2-152x152.png)
+- [Postman](https://voyager.postman.com/logo/postman-logo-icon-orange.svg)
 
 ## Night at the refuge
 
@@ -40,8 +77,12 @@ The built-in image generator edited [the original ridge](../public/ridgeline.web
 
 Use case: precise-object-edit. Edit the attached ridgeline, an alpine print used in a professional portfolio. Create one complete realistic landscape artwork in a slightly taller composition, nearly square (width/height 1:1). Preserve the recognizable steep, bright snowy Himalayan pyramid with black shadow crags, the steel engraving fine detail and pure BLACK sky. Pull the camera back and up to see down into its valley. Keep the mountain as the upper 42 percent of the image with the apex near x 58%, y 5%. Below and in front of this great peak, create a long, beautifully visible winding river of glacier meltwater, flowing TOWARDS THE VIEWER from a rocky glacial gap just beneath the mountain at y=36% all the way down to the bottom edge. The main subject is this dramatically sinuous cold clear blue-turquoise alpine river, the one natural source of colour against the near monochrome charcoal and silver icy mountaintops and glacial moraine. High angle aerial perspective over the valley. It should be very easy to follow the whole course of this river with the eye. Give it three generous, irregular, sweeping S-bends spanning most of the middle two thirds of the canvas. Start narrow in the distance, bend left, curve right, back left, then right and then to the lower centre foreground, gradually widening with perspective. Asymmetry, natural erosion and gravity. It flows through small rocky rapids, deeper reflective turquoise pools and past scattered dark angular boulders and gravel shoals. Delicate white foam curls around real wet rocks, tiny ripples in the streaming water. No obstacles occluding the river. Deep dimensional side-light on white snow, realistic detailed topography. A photoreal landscape with vintage expedition print texture. Keep the far left and far right edges fading into pure black shadow as in the input, plus the black empty sky above the sharp silhouette. No human intervention, no people, no trees or buildings, no UI, no paths or roads, no graphics, no markers, no labels, no letters, no border, no orange, no neon glow.
 
-## Football print
+## Skills medals
 
-Created with the built-in image generation tool in generate mode. Saved the illustration as [football.webp](../public/football.webp) for the first Beyond Code story. The player is fictional. The three photographs in the other stories come from the owner.
+The built-in image generator created [this transparent medal pair](../public/skills-medals.webp) as an illustration of the TNSkills state gold and IndiaSkills national bronze. The 576 × 432 WebP includes both ribbons. The edge shadow and moving reflection are CSS effects. The ceremonial photo and the two portraits are Dhanush’s original photographs.
 
-Use case: illustration-story. A full-bleed landscape 3:2 editorial illustration for an alpine field journal. A single anonymous athletic young adult South Asian male footballer seen from behind in a dynamic mid-stride run towards a black and white football on a real football pitch above a mountain valley, small distant goal posts with fine nets. Player is in the middle third of the image and approximately half the image height. Burnt vermilion unbranded jersey, black shorts, dark socks, boots, no text. Low view from pitch, dramatic diagonals from white field lines through rich deep teal grass. Enormous distant craggy snow-capped mountains and dark pines, late amber sunlight, peach and parchment sky. Beautiful sophisticated 1930s Swiss travel poster meets sports editorial linocut print. Highly detailed fine engraved shadows, distressed paper grain, realistic anatomy, restrained warm antique inks and striking contrast, premium graphic composition. No border, no text, no lettering, no watermark, no flags, no signage. No real person or team likeness. Full bleed to edges.
+Each journal photo can set a focal point with `position` and a magnification with `zoom` in [resumeData.ts](../resumeData.ts). The album viewer keeps the original frame.
+
+### Generation prompt
+
+A transparent cutout of a pair of real award medals, for a small decorative overlap on a travel journal photo. Landscape 4:3 frame. Straight overhead macro product photograph of exactly two round, thick, beautifully struck championship medals side by side, slightly splayed outwards, almost touching with the left overlapping the right by a tiny amount. The left medal is rich warm yellow gold with a large raised metallic Arabic numeral "1" and the right medal is distinctly darker reddish copper bronze with a large raised Arabic numeral "3". Each has a beautiful raised relief laurel wreath, fine reeded edge, brushed satin recessed field and bright burnished bevel highlights. A short neatly folded strip of woven navy ribbon with thin golden yellow stripes is attached by a small metal suspension loop at the top of each medal. Show complete ribbons and coins fully in frame with just a little clear margin. Gold sits a bit higher and tilts slightly counterclockwise, bronze a bit lower and slightly clockwise. Rich dimensional tactile materials, fine hairline scratches, crisp high-contrast camera photograph in natural window light from the upper left. Large simple legible numerals. No other lettering, no logos, no other objects, no background, no backdrop or floor, no external shadows. Genuine transparent alpha outside the two objects.

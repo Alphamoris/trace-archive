@@ -42,7 +42,7 @@ const others = cases.filter((work) => !(work.illustration in features));
 export function Projects() {
   return (
     <section className="plate night" id="projects" aria-labelledby="projects-title">
-      <Heading id="projects" note={cases.length + " engineering studies"}>
+      <Heading id="projects" note={cases.length + " working examples"}>
         <svg
           className="viewfinder"
           viewBox="0 0 100 100"
@@ -61,9 +61,9 @@ export function Projects() {
         </svg>
       </Heading>
       <div className="preface">
-        <p>Interactive demos</p>
+        <p>Try the demos</p>
         <a href="#more-studies">
-          Seven more studies <Arrow angle={90} />
+          {others.length} more projects <Arrow angle={90} />
         </a>
       </div>
       <nav className="project-index" aria-label="Featured projects">
@@ -83,8 +83,8 @@ export function Projects() {
             <p className="outcome">{work.lead}</p>
             <details>
               <summary className="meta">
-                <span className="show-all">Engineering notes</span>
-                <span className="show-less">Close notes</span>
+                <span className="show-all">How I built it</span>
+                <span className="show-less">Hide details</span>
                 <Arrow angle={90} />
               </summary>
               <ProjectNote work={work} />
@@ -98,14 +98,14 @@ export function Projects() {
         </article>
       ))}
       <h3 className="subhead meta" id="more-studies">
-        Smaller experiments <span>05 — {cases.length}</span>
+        More projects <span>05 — {cases.length}</span>
       </h3>
       {others.map((work, i) => (
         <SmallStudy
           key={work.name}
           id={work.illustration}
           index={i + 5}
-          question={work.lead}
+          lead={work.lead}
           title={work.title}
           field={work.field}
         >

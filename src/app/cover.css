@@ -38,6 +38,7 @@ html:has(.scene[data-automatic]) .masthead {
 }
 .scene:before,
 .scene:after,
+.night-sky,
 .landscape:before,
 .range-light {
   content: "";
@@ -63,9 +64,17 @@ html:has(.scene[data-automatic]) .masthead {
   aspect-ratio: 1840/855;
   isolation: isolate;
 }
-.landscape img {
+.range-source {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.range-source img {
   clip-path: url(#ridgeline);
   object-fit: cover;
+}
+.range-source .range {
+  pointer-events: auto;
 }
 /* Keep the native ridgeline hit area even after the five prints are ready. */
 .landscape[data-printed] .range {
@@ -93,27 +102,10 @@ html:has(.scene[data-automatic]) .masthead {
 .mountain-print.range-previous {
   z-index: 1;
 }
-.landscape [data-ink] {
+/* SVG fallback only. Apply a single haze to the pair after blending. */
+.landscape:not([data-printed]) .range-source {
   mask-image:
     linear-gradient(transparent 66%, black 82%), linear-gradient(90deg, transparent 40%, black 48%);
-}
-/* Let the low, distant ridge disappear into blue haze without muting the summit. */
-.landscape [data-ink="Moonlight"] {
-  mask-image:
-    linear-gradient(transparent 75%, #0005 77%, black 82%),
-    linear-gradient(90deg, transparent 37%, black 47%);
-}
-.valley-shadow {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(104deg, #081427cd 8%, #0915289c 37%, transparent 59%);
-  mask-image: linear-gradient(transparent 52%, black 73% 91%, transparent);
-  opacity: 0;
-  transition: opacity var(--transit) ease-in-out;
-}
-.scene[data-light="Moonlight"] .valley-shadow {
-  opacity: 1;
 }
 .sky-previous {
   background-image: inherit;
@@ -221,12 +213,12 @@ html:has(.scene[data-automatic]) .masthead {
     transform calc(2s * var(--pace)) calc(0.79s * var(--pace)) cubic-bezier(0.26, 0.1, 0.24, 1),
     opacity calc(0.55s * var(--pace)) calc(0.79s * var(--pace));
 }
-/* Blend the light into the print below the animated weather. */
+/* A fixed veil lets the compositor dissolve the prints without sampling
+   the entire animated backdrop for a soft-light blend on every frame. */
 .range-light {
   background:
-    radial-gradient(ellipse 24% 41% at 71% 32%, #ffb94a2e, transparent 72%),
-    linear-gradient(338deg, #183d6826 4%, transparent 42%);
-  mix-blend-mode: soft-light;
+    radial-gradient(ellipse 24% 41% at 71% 32%, #ffbd6412, transparent 72%),
+    linear-gradient(338deg, #10274316 4%, transparent 42%);
 }
 .identity {
   transition: color 0.14s ease calc(var(--transit) * 0.43);
@@ -234,6 +226,11 @@ html:has(.scene[data-automatic]) .masthead {
   z-index: 1;
   top: 20%;
   left: var(--gutter);
+  /* Leave the exposed ridge beside the shorter headline available to the loupe. */
+  pointer-events: none;
+}
+.identity :is(.meta, h1, .specialties) {
+  pointer-events: auto;
 }
 .identity .meta {
   display: flex;
@@ -321,7 +318,7 @@ html:has(.scene[data-automatic]) .masthead {
   font-weight: 480;
   line-height: 1.34;
   letter-spacing: -0.022em;
-  max-width: 31ch;
+  max-width: 23ch;
   text-wrap: balance;
 }
 .contents {
@@ -375,13 +372,20 @@ html:has(.scene[data-light="Moonlight"]) .masthead:not(.scrolled) :focus-visible
   outline-color: #ff865c;
 }
 .scene[data-light="Moonlight"]:before {
+  opacity: 0;
+}
+/* Keep the night grain and stars behind the ridgeline throughout the fade. */
+.night-sky {
+  opacity: 0;
+  transition: opacity var(--transit) ease-in-out;
   background:
     radial-gradient(1px 1px at 57px 26px, #fff, transparent) 0 0 / 213px 151px,
     radial-gradient(1.2px 1.2px at 39px 13px, #fff, transparent) 0 0 / 132px 193px,
     radial-gradient(1.5px 1.5px at 81px 102px, #fff, transparent) 0 0 / 349px 207px,
     url("/grain.svg");
+}
+.scene[data-light="Moonlight"] .night-sky {
   opacity: 0.23;
-  z-index: auto;
 }
 /* Low-angle sunlight lingers at the horizon as the sky darkens. */
 .landscape:before {
@@ -454,6 +458,12 @@ html:has(.scene[data-light="Moonlight"]) .masthead:not(.scrolled) :focus-visible
   }
   .contents {
     inset-inline: 3%;
+  }
+}
+@media (max-width: 380px) {
+  .identity .meta {
+    font-size: 10px;
+    letter-spacing: 0.065em;
   }
 }
 @media (max-width: 610px) and (max-height: 745px) {

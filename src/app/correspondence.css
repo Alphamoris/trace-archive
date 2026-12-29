@@ -1,5 +1,4 @@
 #feedback {
-  --post-red: #a13314;
   background: linear-gradient(#eee5d3d9, #eee5d3d9), url("/grain.svg"), #eee5d3;
   padding-block: clamp(54px, 5.5vw, 130px);
   overflow: clip;

@@ -8,11 +8,9 @@ import { Current } from "./current";
 const bends = [
   [345, 294],
   [202, 321],
-  [289, 339],
   [464, 370],
   [232, 406],
   [128, 443],
-  [315, 480],
   [459, 515],
   [273, 589],
 ];
@@ -21,7 +19,7 @@ export function Expedition({
   stops,
   children,
 }: {
-  stops: { id: string; company: string; location: string }[];
+  stops: { id: string; company: string; location: string; mark?: ReactNode }[];
   children: ReactNode;
 }) {
   const [active, setActive] = useState(0);
@@ -90,7 +88,8 @@ export function Expedition({
                   onFocus={() => setActive(index)}
                   onClick={() => visit(index)}
                 >
-                  <span>{index + 1}</span>
+                  <span className="river-number">{index + 1}</span>
+                  {stops[index].mark}
                 </button>
               ),
           )}

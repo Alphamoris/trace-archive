@@ -1,16 +1,23 @@
-import type { PersonalInfo, Education, Experience, Project, Skills, Certification, Achievement } from './src/model.ts';
+import type {
+  Achievement,
+  Certification,
+  Education,
+  Experience,
+  JournalEntry,
+  PersonalInfo,
+  Project,
+  ProjectStory,
+  Skills,
+} from "./src/model";
 
 export const personalInfo: PersonalInfo = {
   name: "Dhanush Kumar S",
-  profession: "Backend Developer",
-  headline: "Yepp!, Software Engineer for a Reason",
-  summary: "Crafting robust, maintainable software architectures that scale with your ambitions and exceed performance expectations.",
-  about: `What began as a curious Computer Science student tinkering with code has evolved into 1.5 years of building software that actually moves the needle. I'm Dhanush Kumar S, a Software Engineer who doesn't just write code, I architect solutions that handle 100,000+ daily requests, boost sales by 30%, and maintain 99.9% uptime.
-
-  From founding INGENIOUS, a 500+ member tech community, to winning 5+ hackathons, to engineering real-world platforms across companies like Twigg(Fintech), BRIHAT INFOTECH, YAL.AI, LUMAQI and many more, I transform complex challenges into scalable digital experiences. Whether it's AI-powered healthcare platforms, intelligent transit systems, or performance-optimized web applications, I build technology that solves real problems for real people.
-
-  I don't just develop software, I craft digital solutions that drive business growth and enhance human experiences.`,
-  interests: ["System Architecture", "Cloud Computing", "Open Source", "Tech Mentoring", "Algorithmic Problem Solving"],
+  profession: "Product Engineer · AI & Backend",
+  headline: "Tech nomad by choice. Builder by instinct.",
+  summary: "Dhanush Kumar S builds AI infrastructure at Rackspace, shipped self-service APIs at Anakin and founded INGENIOUS, a community of 500+ developers.",
+  about: "I’ve shipped software at seven companies while studying computer science at Anna University and data science at IIT Madras.",
+  credentialStory: "Deploying AI agents on AWS got me thinking about who could access their data and how I’d recover it after a failure. That took me into cloud security and cyber resilience.",
+  interests: ["AI infrastructure", "Developer tools", "Open source", "Mentoring", "Football"],
   contact: {
     phone: "",
     email: "alphamoris45@gmail.com",
@@ -27,6 +34,7 @@ export const personalInfo: PersonalInfo = {
 export const education: Education[] = [
   {
     institution: "Anna University",
+    logo: "/education/anna-university.png",
     location: "Chennai, India",
     degree: "Bachelor of Technology in Computer Science, GPA: 8.5/10",
     date: "Ongoing",
@@ -34,15 +42,17 @@ export const education: Education[] = [
   },
   {
     institution: "Indian Institute of Technology, Madras",
+    logo: "/education/iit-madras.png",
     location: "Chennai, India",
     degree: "Bachelor of Science in Data Science and Applications, GPA: 8.6/10",
     date: "Ongoing",
     subjects: ["Computational Statistics", "Data Visualization", "Machine Learning", "Computational Thinking"]
   },
   {
-    institution: "Honour's Diploma in FullStack Development",
+    institution: "Computer Software College",
+    logo: "/education/csc.webp",
     location: "Chennai, India",
-    degree: "Computer Software College",
+    degree: "Honours Diploma in Full Stack Development",
     date: "2023 - 2024",
     certificate: "https://drive.google.com/file/d/138dkPr0cwbYeoJCC9djHwsH83ncZCFLK/view?usp=drivesdk",
     subjects: ["Full Stack Development", "JavaScript", "Node.js", "React"]
@@ -51,104 +61,176 @@ export const education: Education[] = [
 
 export const experience: Experience[] = [
   {
+    id: "rackspace-technology",
     title: "AI Engineering Intern",
     company: "Rackspace Technology",
+    logo: "/companies/rackspace.svg",
     location: "Remote",
-    period: "Present | 2026",
+    period: "2026 – Present",
+    focus: "Running CoffeeChat on Rackspace hardware",
+    recognition: {
+      text: "Rackspace VP Ben Blanquera featured my work in his CoffeeChat rollout post.",
+      url: "https://www.linkedin.com/posts/benblanquera_a-proud-moment-this-week-as-we-roll-out-coffeechat-share-7539536451269738496-Lc_a/",
+    },
     responsibilities: [
-      "Built scalable backend APIs for Payments & Subscriptions, Engineered RESTful services that can handle 100,000+ daily requests and security middlewares ensuring protection with 99.9% uptime through Redis.",
-      "Integrated third-party services, session authentications and automated deployment pipelines using Git workflows that reduced deployment time by 40% and implemented comprehensive logging and monitoring solutions."
+      "I designed the infrastructure for CoffeeChat, our internal AI assistant. We rolled it out to more than 4,000 Rackspace employees worldwide.",
+      "I automated model deployments and used Kubernetes autoscaling to match capacity to demand across multiple language models.",
+      "I also built a regulatory research agent with finance and healthcare specialists, turning the compliance questions they handle into workflows the agent could follow.",
     ],
-    technologies: ["Python", "FastAPI", "Node.js", "Redis", "AWS", "Git", "GitHub", "PayPal API", "Stripe"]
+    technologies: [
+      "Generative AI",
+      "Agentic AI",
+      "LLM Inference",
+      "Kubernetes",
+      "CI/CD",
+      "System Design",
+      "AI Infrastructure"
+    ]
   },
   {
-    title: "SDE Intern",
-    company: "Anakin - YCombinator Startup",
-    location: "Bangalore",
-    period: "Apr-Jun | 2026",
+    id: "anakin",
+    title: "Software Development Engineer Intern",
+    company: "Anakin",
+    affiliation: "YC S21",
+    logo: "/companies/anakin.png",
+    location: "Bengaluru",
+    period: "Apr–Jun 2026",
+    focus: "From signup to a paid API call",
     responsibilities: [
-      "Built scalable backend APIs for Payments & Subscriptions, Engineered RESTful services that can handle 100,000+ daily requests and security middlewares ensuring protection with 99.9% uptime through Redis.",
-      "Integrated third-party services, session authentications and automated deployment pipelines using Git workflows that reduced deployment time by 40% and implemented comprehensive logging and monitoring solutions."
+      "Anakin wanted customers to use its web data platform without waiting for a custom integration. I built the backend for self-service access to APIs handling 100,000+ requests a day.",
+      "I connected onboarding, subscriptions and payments so developers could buy a plan and start making authenticated requests.",
+      "I added security checks, automated deployments and brought service monitoring into one place.",
     ],
-    technologies: ["Python", "FastAPI", "Node.js", "Redis", "AWS", "Git", "GitHub", "PayPal API", "Stripe"]
+    technologies: [
+      "Python",
+      "FastAPI",
+      "Node.js",
+      "Redis",
+      "AWS",
+      "Payment Systems",
+      "API Architecture",
+      "CI/CD"
+    ]
   },
   {
-    title: "SDE Intern",
+    id: "twigg",
+    title: "Software Development Engineer Intern",
     company: "Twigg",
-    location: "Bangalore",
-    period: "Jan-Mar | 2026",
+    logo: "/companies/twigg.png",
+    location: "Bengaluru",
+    period: "Jan–Mar 2026",
+    focus: "One transaction, one notification",
     responsibilities: [
-      "Built scalable backend APIs for Payments & Subscriptions, Engineered RESTful services that can handle 100,000+ daily requests and security middlewares ensuring protection with 99.9% uptime through Redis.",
-      "Integrated third-party services, session authentications and automated deployment pipelines using Git workflows that reduced deployment time by 40% and implemented comprehensive logging and monitoring solutions."
+      "I built financial alerts that explained what had changed in a customer’s account. The service processed over 100,000 transactions a day for more than 1,000 customers.",
+      "The same transaction could arrive through a webhook and a later account sync. I made both paths safe to repeat so customers wouldn’t see the same payment twice.",
+      "I automated account updates through Finvu’s Account Aggregator network.",
     ],
-    technologies: ["Python", "FastAPI", "Node.js", "Redis", "AWS", "Git", "GitHub", "PayPal API", "Stripe"]
+    technologies: [
+      "FinTech",
+      "Finvu API",
+      "Account Aggregator",
+      "Backend Engineering",
+      "Event-Driven Architecture",
+      "Data Processing",
+      "Webhooks"
+    ]
   },
   {
+    id: "brihat",
     title: "Full Stack Developer",
-    company: "BRIHAT INFO TECH",
+    company: "Brihat Infotech",
+    logo: "/companies/brihatinfotech.png",
     location: "Remote",
-    period: "Jul-Dec | 2025 ",
+    period: "Jul–Dec 2025",
+    focus: "One answer across Jira and GitHub",
     responsibilities: [
-      "Built scalable backend APIs for Payments & Subscriptions, Engineered RESTful services that can handle 100,000+ daily requests and security middlewares ensuring protection with 99.9% uptime through Redis.",
-      "Integrated third-party services, session authentications and automated deployment pipelines using Git workflows that reduced deployment time by 40% and implemented comprehensive logging and monitoring solutions."
+      "I built an AI assistant that let administrators ask one question across Jira, GitHub and internal activity records.",
+      "I also built cloud management dashboards and the backend services behind them for client teams.",
+      "For a kitchen design client, I turned a customer’s measurements and style choices into a custom 3D model, saving designers from rebuilding each layout by hand.",
     ],
-    technologies: ["Python", "FastAPI", "Node.js", "Redis", "AWS", "Git", "GitHub", "PayPal API", "Stripe"]
+    technologies: [
+      "Python",
+      "MongoDB",
+      "Full Stack Development",
+      "Agentic AI",
+      "Model Context Protocol",
+      "Blender",
+      "3D Automation",
+      "System Design"
+    ]
   },
   {
-    title: "Research Lead & Architect",
-    company: "SOLIEUM",
-    location: "Remote",
-    period: "Present | 2026",
-    responsibilities: [
-      "Built scalable backend APIs for Payments & Subscriptions, Engineered RESTful services that can handle 100,000+ daily requests and security middlewares ensuring protection with 99.9% uptime through Redis.",
-      "Integrated third-party services, session authentications and automated deployment pipelines using Git workflows that reduced deployment time by 40% and implemented comprehensive logging and monitoring solutions."
-    ],
-    technologies: ["Python", "FastAPI", "Node.js", "Redis", "AWS", "Git", "GitHub", "PayPal API", "Stripe"]
-  },
-  {
-    title: "Tech Community Founder & Leader",
-    company: "INGENIOUS",
-    location: "Bangalore | Chennai",
-    period: "2026 | Present",
-    responsibilities: [
-      "Founded and led INGENIOUS, a thriving tech community of 500+ students and professionals, organizing hackathons, workshops, and networking events that fostered innovation and collaboration.",
-      "Coordinated 15+ technical events, managed speaker sessions, and mentored 100+ aspiring developers, establishing partnerships with 10+ tech companies for internship and placement opportunities."
-    ],
-    technologies: ["Leadership", "Event Management", "Community Building", "Public Speaking", "Mentoring"]
-  },
-  {
-    title: "Backend Developer Intern | Best Intern of the Year Award",
+    id: "lumaqi",
+    title: "Backend Developer Intern",
     company: "LUMAQI",
+    logo: "/companies/lumaqi.svg",
     location: "Chennai",
-    period: "Jan-Jun | 2025",
+    period: "Jan–Jun 2025",
+    focus: "Connecting a sales conversation to Shopify",
+    recognition: {
+      text: "Best Intern of the Year · 9.8/10, ranked first among more than 20 interns.",
+    },
     responsibilities: [
-      "Developed specialized AI-powered chatbots for organizations using Python, which increased organizational sales by 30% and integrated Shopify functionality to manage e-commerce operations within the CRM.",
-      "Implemented database solutions using Redis and MongoDB, optimizing queries that resulted in 30% faster data retrieval and developing secure authentication systems with JWT tokens for 2000+ concurrent users."
+      "I built a shopping assistant that connected Shopify to the sales team’s CRM. LUMAQI reported a 30% increase in sales, with the assistant contributing to that growth.",
+      "I worked with senior engineers to decide which changes would help customers complete a purchase and which could wait.",
     ],
-    technologies: ["Python", "AI/ML", "MongoDB", "Redis", "Shopify API", "JWT", "ChatBot Development"]
+    technologies: [
+      "Python",
+      "Artificial Intelligence",
+      "MongoDB",
+      "Redis",
+      "Shopify API",
+      "JWT",
+      "CRM Integration",
+      "Conversational AI"
+    ]
   },
   {
+    id: "yal-ai",
     title: "Software Development Intern",
     company: "YAL.AI",
-    location: "Bangalore",
-    period: "Jul-Dec | 2024",
+    logo: "/companies/yal.svg",
+    location: "Bengaluru",
+    period: "Jul–Dec 2024",
+    focus: "Interactive pages that stay responsive",
     responsibilities: [
-      "Developed web applications using Next.js and Tailwind framework and contributed to complex animation development which boosted the user engagement by 25% using Framer motion, three.js and GSAP.",
-      "Collaborated with cross-functional development teams in Agile environment and integrated Redux into the codebase to manage state efficiently which made the website faster by 30%, boosting the user experience."
+      "I built interactive pages and motion sequences for YAL.AI. The team measured a 25% increase in engagement.",
+      "I reorganized how the frontend shared state across pages, contributing to a reported 30% improvement in site performance.",
     ],
-    technologies: ["Next.js", "React", "TypeScript", "Framer Motion", "Three.js", "GSAP", "Redux", "Tailwind CSS"]
+    technologies: [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Framer Motion",
+      "Three.js",
+      "GSAP",
+      "Redux",
+      "Tailwind CSS"
+    ]
   },
   {
+    id: "remote-munshi",
     title: "Full Stack Developer",
-    company: "REMOTE MUNSHI",
+    company: "Remote Munshi",
+    logo: "/companies/remotemunshi.jpg",
     location: "Remote",
-    period: "Apr-Jul | 2024",
+    period: "Apr–Jul 2024",
+    focus: "Payments and account access",
     responsibilities: [
-      "Built scalable backend APIs for Payments & Subscriptions, Engineered RESTful services that can handle 100,000+ daily requests and security middlewares ensuring protection with 99.9% uptime through Redis.",
-      "Integrated third-party services, session authentications and automated deployment pipelines using Git workflows that reduced deployment time by 40% and implemented comprehensive logging and monitoring solutions."
+      "I built the sign-in and payment flows for a financial services platform, from the screens customers used to the APIs that handled each request.",
+      "I integrated the payment provider and automated deployments so the team could release updates consistently.",
     ],
-    technologies: ["Python", "FastAPI", "Node.js", "Redis", "AWS", "Git", "GitHub", "PayPal API", "Stripe"]
-  },
+    technologies: [
+      "Python",
+      "FastAPI",
+      "Node.js",
+      "Redis",
+      "AWS",
+      "REST APIs",
+      "Payment Integration",
+      "Git"
+    ]
+  }
 ];
 
 export const projects: Project[] = [
@@ -349,6 +431,139 @@ export const projects: Project[] = [
   }
 ];
 
+// Editorial copy is keyed by source title so reordering the original list is safe.
+// Opt in to a link only after checking the destination against the actual work.
+export const projectStories = {
+  "AI Voice Agent Platform": {
+    illustration: "signal",
+    field: "Conversational AI",
+    title: "AI Voice Agent",
+    lead: "In project tests, the agent answered in under a second, including transcription, reasoning and speech synthesis.",
+    build:
+      "I built a FastAPI service that streams audio over a WebSocket. Deepgram Nova-2 turns speech into text, GPT-4 generates a reply and ElevenLabs returns synthesized speech.",
+    result:
+      "I kept each caller’s conversation in Redis and added recovery paths for failures in the speech and language services. Docker health checks flagged unhealthy instances.",
+    flow: ["Deepgram", "GPT-4", "ElevenLabs"],
+    repository: true,
+  },
+  "Tuberculosis Detection System": {
+    illustration: "lungs",
+    field: "Computer vision",
+    title: "Tuberculosis Detection",
+    lead: "I compared three models on the same chest X-rays to see where their predictions differed.",
+    build:
+      "I put ResNet50, VGG16 and EfficientNetB0 behind a common preprocessing and augmentation pipeline in TensorFlow. A Streamlit interface lets me run predictions on an uploaded X-ray.",
+    result:
+      "On the project dataset, accuracy exceeded 94% and the area under the ROC curve reached 0.97. The prototype hasn’t been clinically validated.",
+    flow: ["Chest X-ray", "CNN comparison", "Streamlit"],
+    repository: "https://github.com/Alphamoris/Tuberclosis-Detection",
+  },
+  "Cloud Data Analytics Pipeline": {
+    illustration: "pipeline",
+    field: "Data engineering",
+    title: "Cloud Data Pipeline",
+    lead: "Analysts could search incoming events and investigate a spike before the next daily report.",
+    build:
+      "I built a Python pipeline on AWS with Kafka for incoming events. Elasticsearch makes the stream searchable as data arrives, while Kibana gives analysts a live view.",
+    result:
+      "The pipeline processed over 500 GB a day in the project evaluation and cut reporting time by 65%.",
+    flow: ["Kafka", "Elasticsearch", "Kibana"],
+  },
+  "Medico: Healthcare Backend System": {
+    illustration: "cross",
+    field: "Healthcare APIs",
+    title: "Medico",
+    lead: "Staff could pull up patient records without interrupting a live conversation.",
+    build:
+      "I deployed FastAPI on EC2 with PostgreSQL on RDS. REST endpoints serve routine requests and WebSockets carry live messages. I added JWT authentication and integrations with third-party services.",
+    result:
+      "I designed the service for more than 10,000 concurrent requests. Project measurements showed a 75% improvement in response time.",
+    flow: ["REST / WebSocket", "FastAPI", "PostgreSQL"],
+    repository: true,
+  },
+  "Hospital Management System": {
+    illustration: "roster",
+    field: "Data modeling",
+    title: "Hospital Management System",
+    lead: "A single search connects a patient ID with the right department and available doctors.",
+    build:
+      "I modeled patient, doctor and department relationships in MySQL. A Python service generates patient IDs from a P prefix, year, month and sequence number.",
+    result:
+      "Patient lookup, departmental sorting and current doctor availability all use the same linked records.",
+    flow: ["Patient ID", "Department", "Availability"],
+  },
+  "CLI Chat Application with Gemini AI": {
+    illustration: "prompt",
+    field: "Developer tools",
+    title: "Gemini CLI Chat",
+    lead: "My terminal assistant recognizes when a conversation is over and asks for feedback before signing off.",
+    build:
+      "I used Gemini function calling to detect exit intent and collect feedback in natural language. The Python client keeps a conversation history and logs errors.",
+    result:
+      "When a model hits its rate limit, the client can fall back to another model without asking the user to restart the conversation.",
+    flow: ["CLI input", "Gemini", "Function call"],
+    repository: true,
+  },
+  "Email Control System": {
+    illustration: "mail",
+    field: "Infrastructure",
+    title: "Email Control System",
+    lead: "Urgent messages rise to the top of one inbox across Gmail, Outlook and IMAP.",
+    build:
+      "I connected Gmail, Outlook and IMAP accounts to one inbox. A FastAPI backend handles account access and AI categorization, while a Next.js client presents messages by priority.",
+    result:
+      "I used role-based permissions and two-factor authentication for account access, with Redis caching and pooled database connections for repeated reads.",
+    flow: ["Mail accounts", "Categorization", "Priority inbox"],
+    repository: true,
+  },
+  "Twitter Trends Analytics Platform": {
+    illustration: "trend",
+    field: "Analytics",
+    title: "Twitter Trends Analytics",
+    lead: "A history of each trend lets readers trace what changed between snapshots.",
+    build:
+      "I built a Python collector with Selenium and retry handling. MongoDB stores versioned observations so a new snapshot keeps the previous one available.",
+    result: "A Flask dashboard lets people examine trends and export reports in JSON or CSV.",
+    flow: ["Snapshots", "MongoDB", "Flask reports"],
+  },
+  "Modern Job Board Platform": {
+    illustration: "postings",
+    field: "Full stack",
+    title: "Job Board",
+    lead: "Applicants can track each opening once, even when several job boards list it.",
+    build:
+      "I built a Scrapy collection process with duplicate detection, a Django API and a Next.js search interface. MySQL holds the job records and application state.",
+    result:
+      "Applicants can filter by location, salary and job type, highlight matching keywords and follow their applications from one place.",
+    flow: ["Scrapy", "Django API", "Next.js"],
+    repository: true,
+  },
+  "E-Commerce Backend Platform": {
+    illustration: "commerce",
+    field: "Cloud services",
+    title: "E-Commerce Backend",
+    lead: "I split the store’s backend into services the team could deploy independently.",
+    build:
+      "I split backend operations into Node.js services on AWS Lambda, using S3 for objects and MongoDB for application data. OAuth2 governs access.",
+    result:
+      "I containerized the services and automated deployment with Git workflows. The project reports a 45% improvement in deployment efficiency.",
+    flow: ["OAuth2", "Node.js", "Lambda / S3"],
+  },
+  "EcoCircuit - E-Waste Management Platform": {
+    illustration: "cycle",
+    field: "Environmental tech",
+    title: "EcoCircuit",
+    lead: "Once someone identifies a waste item, they can schedule its pickup in the same flow.",
+    build:
+      "I built a mobile-first Next.js application that connects waste classification and pickup scheduling with recycling guidance.",
+    result:
+      "The interface brings together collection requests, an environmental impact calculator and Green Points rewards.",
+    flow: ["Identify", "Schedule", "Track impact"],
+    repository: true,
+    demo: "https://eco-circuit.vercel.app",
+  },
+} satisfies Record<string, ProjectStory>;
+
 export const skills: Skills = {
   backendLanguages: [
     "Python",
@@ -405,7 +620,7 @@ export const certifications: Certification[] = [
     "title": "AWS Certified Solutions Architect - Professional",
     "issuer": "Amazon Web Services Training and Certification",
     "level": "Professional",
-    "badgeImage": "https://images.credly.com/images/2d84e428-9078-49b6-a804-13c15383d0de/image.png",
+    "badgeImage": "/credentials/aws-solutions-architect.png",
     "verificationLink": "https://www.credly.com/badges/bef41eca-3eef-4bf5-a807-486aa30128f3",
     "year": "2026",
     "expirationDate": "2029-10-10"
@@ -414,7 +629,7 @@ export const certifications: Certification[] = [
     "title": "AWS Certified Generative AI Developer - Professional",
     "issuer": "Amazon Web Services Training and Certification",
     "level": "Professional",
-    "badgeImage": "https://images.credly.com/images/52c6e5ac-9516-4944-a4df-e31b23c9bbf2/blob",
+    "badgeImage": "/credentials/aws-generative-ai.png",
     "verificationLink": "https://www.credly.com/badges/ed8ae244-3044-4157-bff5-2eaeec147731",
     "year": "2026",
     "expirationDate": "2029-10-16"
@@ -423,7 +638,7 @@ export const certifications: Certification[] = [
     "title": "Microsoft Certified: Multi-Agent AI Solutions Expert",
     "issuer": "Microsoft",
     "level": "Expert",
-    "badgeImage": "https://learn.microsoft.com/en-us/media/learn/certification/badges/microsoft-certified-expert-badge.svg?branch=main",
+    "badgeImage": "/credentials/microsoft-expert.svg",
     "verificationLink": "https://learn.microsoft.com/api/credentials/share/en-us/Alphamoris-4097/2EBB0EEAE74698DC?sharingId=2EDB7B3EC1288B33",
     "year": "2026",
     "issuedDate": "2026-10-24",
@@ -433,7 +648,7 @@ export const certifications: Certification[] = [
     "title": "Microsoft Certified: Cybersecurity Architect Expert",
     "issuer": "Microsoft",
     "level": "Expert",
-    "badgeImage": "https://learn.microsoft.com/en-us/media/learn/certification/badges/microsoft-certified-expert-badge.svg?branch=main",
+    "badgeImage": "/credentials/microsoft-expert.svg",
     "verificationLink": "https://learn.microsoft.com/api/credentials/share/en-us/Alphamoris-4097/2E0D715736314534?sharingId=2EDB7B3EC1288B33",
     "year": "2026",
     "issuedDate": "2026-10-16",
@@ -443,7 +658,7 @@ export const certifications: Certification[] = [
     "title": "AWS Certified Security - Specialty",
     "issuer": "Amazon Web Services Training and Certification",
     "level": "Specialty",
-    "badgeImage": "https://images.credly.com/images/53acdae5-d69f-4dda-b650-d02ed7a50dd7/image.png",
+    "badgeImage": "/credentials/aws-security.png",
     "verificationLink": "https://www.credly.com/badges/c30922e7-b089-4436-a718-8bf03ad9a3f9",
     "year": "2026",
     "expirationDate": "2029-10-15"
@@ -452,7 +667,7 @@ export const certifications: Certification[] = [
     "title": "Microsoft Certified: Agentic AI Business Solutions Architect Expert",
     "issuer": "Microsoft",
     "level": "Expert",
-    "badgeImage": "https://learn.microsoft.com/en-us/media/learn/certification/badges/microsoft-certified-expert-badge.svg?branch=main",
+    "badgeImage": "/credentials/microsoft-expert.svg",
     "verificationLink": "https://learn.microsoft.com/api/credentials/share/en-us/Alphamoris-4097/DF64EB19A26201D6",
     "year": "2026",
     "issuedDate": "2026-10-10",
@@ -462,7 +677,7 @@ export const certifications: Certification[] = [
     "title": "Palantir AI Engineer Certification",
     "issuer": "Palantir Technologies",
     "level": "Professional",
-    "badgeImage": "https://cdn.simpleicons.org/palantir/000000",
+    "badgeImage": "/credentials/palantir.svg",
     "verificationLink": "https://verify.skilljar.com/c/hjqn5tzh8fvu",
     "year": "2026",
     "issuedDate": "2026-09-12",
@@ -472,7 +687,7 @@ export const certifications: Certification[] = [
     "title": "AWS Certified Machine Learning Engineer - Associate",
     "issuer": "Amazon Web Services Training and Certification",
     "level": "Associate",
-    "badgeImage": "https://images.credly.com/images/1a634b4e-3d6b-4a74-b118-c0dcb429e8d2/image.png",
+    "badgeImage": "/credentials/aws-machine-learning.png",
     "verificationLink": "https://www.credly.com/badges/ce16a205-ba5d-4a6b-9af8-36889b01909c",
     "year": "2026",
     "expirationDate": "2029-10-17"
@@ -481,7 +696,7 @@ export const certifications: Certification[] = [
     "title": "Microsoft Certified: Azure AI Apps and Agents Developer Associate",
     "issuer": "Microsoft",
     "level": "Associate",
-    "badgeImage": "https://learn.microsoft.com/en-us/media/learn/certification/badges/microsoft-certified-associate-badge.svg?branch=main",
+    "badgeImage": "/credentials/microsoft-associate.svg",
     "verificationLink": "https://learn.microsoft.com/api/credentials/share/en-us/Alphamoris-4097/55119A7459EE6C6C?sharingId=2EDB7B3EC1288B33",
     "year": "2026",
     "issuedDate": "2026-10-02",
@@ -491,7 +706,7 @@ export const certifications: Certification[] = [
     "title": "Microsoft Certified: Cloud and AI Security Engineer Associate",
     "issuer": "Microsoft",
     "level": "Associate",
-    "badgeImage": "https://learn.microsoft.com/en-us/media/learn/certification/badges/microsoft-certified-associate-badge.svg?branch=main",
+    "badgeImage": "/credentials/microsoft-associate.svg",
     "verificationLink": "https://learn.microsoft.com/api/credentials/share/en-us/Alphamoris-4097/74C61BD309CA6FFE?sharingId=2EDB7B3EC1288B33",
     "year": "2026",
     "issuedDate": "2026-10-13",
@@ -501,7 +716,7 @@ export const certifications: Certification[] = [
     "title": "Palantir Application Developer Certification",
     "issuer": "Palantir Technologies",
     "level": "Professional",
-    "badgeImage": "https://cdn.simpleicons.org/palantir/000000",
+    "badgeImage": "/credentials/palantir.svg",
     "verificationLink": "https://verify.skilljar.com/c/83r6s65szabu",
     "year": "2026",
     "issuedDate": "2026-10-13",
@@ -511,7 +726,7 @@ export const certifications: Certification[] = [
     "title": "MongoDB Associate Database Administrator",
     "issuer": "MongoDB",
     "level": "Associate",
-    "badgeImage": "https://images.credly.com/images/395e38b5-2a2e-49aa-9416-df8f5619399d/image.png",
+    "badgeImage": "/credentials/mongodb-dba.png",
     "verificationLink": "https://www.credly.com/badges/67fcf8ee-abd0-4be7-884c-b28b8988aee8",
     "year": "2026",
     "issuedDate": "2026-03-29"
@@ -523,13 +738,13 @@ export const certifications: Certification[] = [
     credentialId: "ML-STAN-345678",
     issuer: "Meta",
     level: "Professional Certificate",
-    badgeImage: "https://cdn.simpleicons.org/meta/0866FF"
+    badgeImage: "/credentials/meta.svg"
   },
   {
     "title": "Rubrik Certified System Administrator (RCSA)",
     "issuer": "Rubrik",
     "level": "Administrator",
-    "badgeImage": "https://images.credly.com/images/47078d91-9a87-4283-8c89-e45f2186a95b/image.png",
+    "badgeImage": "/credentials/rubrik-rcsa.png",
     "verificationLink": "https://www.credly.com/badges/96ab8ddc-8f39-4264-9a5e-6e044f58d2d9",
     "year": "2026",
     "expirationDate": "2028-10-01"
@@ -538,7 +753,7 @@ export const certifications: Certification[] = [
     "title": "RCCS - Rubrik Certified Cloud Specialist",
     "issuer": "Rubrik",
     "level": "Specialist",
-    "badgeImage": "https://images.credly.com/images/d5fb69a6-122b-4345-a046-a6ddab8896e8/blob",
+    "badgeImage": "/credentials/rubrik-rccs.png",
     "verificationLink": "https://www.credly.com/badges/571f9f71-03fa-4973-a93f-bfe5e0c5943f",
     "year": "2026",
     "expirationDate": "2028-09-27"
@@ -547,7 +762,7 @@ export const certifications: Certification[] = [
     "title": "RCRS - Rubrik Cyber Resiliency Specialist",
     "issuer": "Rubrik",
     "level": "Specialist",
-    "badgeImage": "https://images.credly.com/images/2e57045b-6d0e-4d03-b33e-80d8ab70c1f6/blob",
+    "badgeImage": "/credentials/rubrik-rcrs.png",
     "verificationLink": "https://www.credly.com/badges/c2308e20-9852-4c0d-a743-2a426a63e370",
     "year": "2026",
     "expirationDate": "2028-10-02"
@@ -556,7 +771,7 @@ export const certifications: Certification[] = [
     "title": "RTP - Rubrik Technical Professional",
     "issuer": "Rubrik",
     "level": "Technical Professional",
-    "badgeImage": "https://images.credly.com/images/1da94981-9f5e-409a-8582-c9c08cd4ff6e/LOGO_Rubrik_RTP_20210728_v1_.png",
+    "badgeImage": "/credentials/rubrik-rtp.png",
     "verificationLink": "https://www.credly.com/badges/6ce13954-66ca-4c97-90ec-9b940c805d34",
     "year": "2026",
     "expirationDate": "2028-09-27"
@@ -565,7 +780,7 @@ export const certifications: Certification[] = [
     "title": "Deploying and Evaluating GenAI Apps with MongoDB",
     "issuer": "MongoDB",
     "level": "Applied Learning",
-    "badgeImage": "https://images.credly.com/images/30544d11-edec-4ea2-849c-7bf742e101ef/blob",
+    "badgeImage": "/credentials/mongodb-genai.png",
     "verificationLink": "https://www.credly.com/badges/9a26d9d2-c592-4a0e-a43a-fae524cd1b4e",
     "year": "2025",
     "issuedDate": "2025-12-22"
@@ -574,7 +789,7 @@ export const certifications: Certification[] = [
     "title": "McKinsey.org Forward Program",
     "issuer": "McKinsey.org",
     "level": "Program",
-    "badgeImage": "https://images.credly.com/images/94f4180f-4139-4529-9cd1-c5ae95b12f5f/blob",
+    "badgeImage": "/credentials/mckinsey-forward.png",
     "verificationLink": "https://www.credly.com/badges/b091f451-a43b-4810-b294-32d8e3bc8eb7",
     "year": "2026",
     "issuedDate": "2026-06-29"
@@ -583,7 +798,7 @@ export const certifications: Certification[] = [
     "title": "Google AI Essentials",
     "issuer": "Coursera",
     "level": "Foundational",
-    "badgeImage": "https://www.gstatic.com/images/branding/product/2x/googleg_48dp.png",
+    "badgeImage": "/credentials/google.png",
     "verificationLink": "https://coursera.org/verify/08WSSL1CTSOI",
     "year": "2024",
     "issuedDate": "2024-11-09"
@@ -592,7 +807,7 @@ export const certifications: Certification[] = [
     "title": "AWS Educate Introduction to Cloud 101 - Training Badge",
     "issuer": "Amazon Web Services Training and Certification",
     "level": "Foundational",
-    "badgeImage": "https://images.credly.com/images/e51a8579-188d-4363-8ed1-12ad164ef57b/blob",
+    "badgeImage": "/credentials/aws-cloud-101.png",
     "verificationLink": "https://www.credly.com/users/alphamoris",
     "year": "2026",
     "issuedDate": "2026-03-29"
@@ -603,10 +818,112 @@ export const certifications: Certification[] = [
     year: "2024",
     credentialId: "YX6L33Q06LMV",
     issuer: "Postman",
-    badgeImage: "https://cdn.simpleicons.org/postman/FF6C37"
+    badgeImage: "/credentials/postman.svg"
   }
 ];
 
+export const journal: JournalEntry[] = [
+  {
+    title: "IndiaSkills 2025–26",
+    highlight: "National bronze · State gold",
+    story:
+      "Progressing through district, inter-district, state and regional rounds in Systems Programming, I secured Tamil Nadu's state gold and advanced to the nationals, narrowly missing silver to claim bronze. The journey was recognized with ₹75,000 in combined prize money.",
+    collage: true,
+    photos: [
+      {
+        src: "/ISAA6000 (1).JPG",
+        alt: "Dhanush receiving his certificate on stage at the TNSkills awards",
+        caption: "TNSkills medal ceremony",
+        position: "60% 16%",
+        zoom: 1.54,
+      },
+      {
+        src: "/IMG-20260301-WA0063.jpg",
+        alt: "Dhanush wearing his medal in front of the Tamil Nadu display",
+        caption: "Representing Tamil Nadu",
+        position: "28% 86%",
+        zoom: 1.23,
+      },
+      {
+        src: "/IMG-20260301-WA0065.jpg",
+        alt: "Dhanush holding his competition certificate",
+        caption: "IndiaSkills · Systems Programming",
+        position: "50% 80%",
+        zoom: 1.21,
+      },
+    ],
+  },
+  {
+    title: "Paradox at IIT Madras",
+    highlight: "WebOps Coordinator · 30,000+ visits",
+    story:
+      "Behind one of IIT Madras's flagship festivals was a digital ecosystem my team and I engineered. From accommodation and dining to competitions and event access, every operation depended on our infrastructure. I coordinated its execution across six days, supporting 30,000+ visits with zero reported critical failures.",
+    photos: [
+      {
+        src: "/ava5.jpg",
+        alt: "The Paradox team gathered around a table for a group selfie",
+        caption: "With the Paradox team at IIT Madras",
+        position: "50% 0%",
+      },
+    ],
+  },
+  {
+    title: "Five-Time National Hackathon Winner",
+    highlight: "100+ hackathons · 5 national victories",
+    story:
+      "Five national victories were built on over a hundred competitive experiences. Competing alongside seasoned engineers and ambitious innovators taught me to identify meaningful problems, engineer solutions under pressure and turn complex ideas into compelling products. Hackathons became my proving ground for engineering, entrepreneurship and leadership.",
+    photos: [
+      {
+        src: "/p8.jpeg",
+        alt: "Teams building their projects at long rows of tables in a hackathon hall",
+        caption: "A hackathon in full swing",
+        position: "25% 50%",
+      },
+      {
+        src: "/por4.jpg",
+        alt: "Dhanush in front of a hackathon wall covered with handwritten notes",
+        caption: "The hackathon memory wall",
+      },
+      {
+        src: "/DSC_4646.JPG",
+        alt: "Dhanush at the Aya AI hackathon in front of the event banner",
+        caption: "Genie, Aya AI finalist at IIIT Bangalore",
+        project: "https://github.com/Alphamoris/IIIT-Hackathon",
+      },
+    ],
+  },
+  {
+    title: "Founding INGENIOUS",
+    highlight: "500+ developers · Organic community",
+    story:
+      "I built the community I once needed. Without advertising or sponsorships, INGENIOUS grew into an ecosystem of 500+ developers across South Indian colleges. Through grassroots mentorship and offline technical initiatives, we empower aspiring engineers, many of whom return after securing jobs to guide the next generation.",
+    photos: [
+      {
+        src: "/DSC_4634.JPG",
+        alt: "Members of INGENIOUS gathered around two event banners",
+        caption: "With the INGENIOUS community",
+        position: "90% 100%",
+      },
+    ],
+  },
+  {
+    title: "Professional Football - Bengaluru United",
+    highlight: "Professional athlete · Six-month contract",
+    story:
+      "While pursuing my engineering ambitions, I secured a professional football contract with Bengaluru United. An ACL injury interrupted my competitive journey, but the discipline, tactical intelligence and resilience developed on the pitch continue to define how I approach engineering, leadership and challenges beyond sport.",
+    photos: [
+      {
+        src: "/dhanush-kumar-s-football.jpg",
+        alt: "Dhanush Kumar S in a black and white striped jersey striking the ball on a football pitch",
+        caption: "On the pitch",
+        position: "54% 77%",
+        zoom: 1.12,
+      },
+    ],
+  },
+];
+
+// Earlier résumé drafts retained for editing. Only the journal above is published.
 export const achievements: Achievement[] = [
   {
     category: 'hackathon',

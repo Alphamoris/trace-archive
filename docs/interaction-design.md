@@ -12,6 +12,8 @@ The cover has three specific responses. A band of light follows the pointer insi
 
 A traced outline of the original peaks masks the old sky. Two separate discs travel behind the rock, so the sun sets into the ridge and the moon rises from behind it. Snow and shadows change more slowly during the crossing into night. The outline also keeps the click target on the visible part of each disc. The cabin has a separate field of stars with a few brighter points that twinkle.
 
+All five phases share one ridge silhouette. The worker bakes haze into each colour palette so the distant hills hold their position during the fade. The loupe reuses a small crop as the pointer moves, following [web.dev’s guidance on animating transforms and opacity](https://web.dev/articles/stick-to-compositor-only-properties-and-manage-layer-count). Automatic changes wait while the reader is moving the loupe.
+
 The cover starts in daylight. Every five seconds, it moves on through golden hour, sunset, moonlight and dawn, then returns to daylight. Automatic changes take 1.1 seconds, or 1.54 seconds when the moon rises or sets. Manual changes take 0.6 or 0.84 seconds and restart the interval. Dragging, opening a dialog, scrolling away or hiding the tab pauses the cycle. Reduced motion and forced colours keep the control manual.
 
 Each setting has its own movement. At dawn the mist rises along the valley. Five birds bank, flap and glide through daylight. At golden hour the wind lifts snow from the summit. At sunset, thin clouds drift over the sun and lightning strikes the ridge. In moonlight, stars twinkle and a shooting star follows one of three paths.
@@ -22,7 +24,7 @@ Each storm has three strike points. The first flash arrives about 1.45 seconds a
 
 The [San Rita case study](https://tympanus.net/codrops/2026/03/24/digital-craft-wild-soul-building-san-ritas-topographic-web-experience/) uses cartography to connect physical locations with an interface. This route represents the order of roles. It makes no claim about geography, seniority or company size.
 
-Nine numbered markers trace the [glacial river](artwork.md). The current splits around exposed rocks, slows in the broad pool and accelerates through the foreground rapids. With reduced motion, the active marker stays visible. Hover or focus a role to light up its marker, or choose a point to open its role. Each marker has a matching number in the list so colour is optional. The employer link in a postcard opens the corresponding role, focuses its heading and lights the same marker. A direct link such as `#brihat` works on a fresh visit.
+Seven numbered markers trace the [glacial river](artwork.md). The current splits around exposed rocks, slows in the broad pool and accelerates through the foreground rapids. With reduced motion, the active marker stays visible. Hover or focus a role to light up its marker, or choose a point to open its role. Each marker has a matching number in the list so colour is optional. The employer link in a postcard opens the corresponding role, focuses its heading and lights the same marker. A direct link such as `#brihat` works on a fresh visit.
 
 Employer, title and dates stay visible. Two bullets explain the work on demand. See the [content review](content-audit.md) for the six editable examples. Each featured project leads with a concrete outcome beside its demo. Implementation details remain in the expandable engineering notes.
 
@@ -44,7 +46,7 @@ This ordering is an editorial decision. Neither the research nor the browser che
 
 ## Beyond Code
 
-The [Dondre Green portfolio case study](https://tympanus.net/codrops/2025/01/07/case-study-dondre-green/) inspired the use of a photographic index alongside a larger image. Here, the strip stays visible beside four short stories. Choosing a title or a numbered frame opens the same entry, and selecting the large print turns the page. The reader sets the pace. A football play runs across the heading, connecting the journal to its first story.
+The [Dondre Green portfolio case study](https://tympanus.net/codrops/2025/01/07/case-study-dondre-green/) inspired the use of a photographic index alongside a larger image. Here, the strip stays visible beside five short stories. Choosing a title or a numbered frame opens the same entry, and selecting the large print turns the page. The reader sets the pace. A football play runs across the heading, connecting the journal to the Bengaluru United story.
 
 ## Moving illustrations and correspondence
 

@@ -1,11 +1,12 @@
 import { profile } from "@/content/profile";
+import { journal } from "../../resumeData";
 import { Album } from "./album";
 import { Heading } from "./marks";
 
 export function Beyond() {
   return (
     <section className="plate" id="beyond-code" aria-labelledby="beyond-code-title">
-      <Heading id="beyond-code" note="Field journal">
+      <Heading id="beyond-code" note="Achievements & leadership">
         <svg
           className="playbook"
           viewBox="0 0 245 112"
@@ -30,9 +31,9 @@ export function Beyond() {
           <circle className="ball" fill="#fff2cc" r="5" />
         </svg>
       </Heading>
-      <Album />
+      <Album journal={journal} />
       <div className="interests">
-        <h4 className="meta">What I keep coming back to</h4>
+        <h4 className="meta">Ask me about</h4>
         {profile.interests.join("   /   ")}
       </div>
     </section>

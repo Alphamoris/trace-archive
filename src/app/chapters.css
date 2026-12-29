@@ -99,17 +99,38 @@
   padding-block: clamp(46px, 5.2vw, 110px);
   background: radial-gradient(ellipse 38% 62% at 17% 52%, #152532, transparent), #0c121b;
   --fine: #b7c3cd;
-  --water: #91e3e4;
   --flare: var(--water);
   --rule: #c2d7ea40;
 }
 #experience :focus-visible {
   outline-color: var(--water);
 }
+.chapter-intro {
+  display: grid;
+  grid-template-columns: minmax(max-content, 52%) 1fr;
+  align-items: center;
+  column-gap: 3vw;
+}
+.chapter-intro .chapter-heading {
+  display: contents;
+}
+.chapter-intro .chapter-caption {
+  grid-column: 1 / -1;
+}
+.chapter-intro > p {
+  justify-self: end;
+  max-width: 44ch;
+  font-size: clamp(16px, 1.36vw, 25px);
+  line-height: 1.43;
+  text-wrap: pretty;
+  color: var(--fine);
+}
 #experience .chapter-heading h2 {
   margin-bottom: 0.32em;
 }
 .career {
+  --mark-size: clamp(38px, 3.15vw, 56px);
+  --role-gap: clamp(12px, 1.25vw, 24px);
   display: grid;
   grid-template-columns: 0.94fr 1.06fr;
   align-items: start;
@@ -129,7 +150,7 @@
   container-type: inline-size;
   user-select: none;
 }
-.terrain img,
+.terrain > img,
 .terrain::before,
 .terrain canvas {
   position: absolute;
@@ -137,7 +158,7 @@
   bottom: 0;
   pointer-events: none;
 }
-.terrain img,
+.terrain > img,
 .terrain::before {
   height: 100%;
   mask-image:
@@ -146,7 +167,7 @@
     radial-gradient(ellipse 56% 60% at 50% 48%, black 61%, transparent 100%);
   mask-composite: intersect;
 }
-.terrain img {
+.terrain > img {
   filter: var(--river-light);
 }
 .terrain::before {
@@ -170,13 +191,14 @@
   display: grid;
   place-items: center;
   position: absolute;
+  z-index: 2;
   translate: -50% -50%;
   width: clamp(30px, 10.5cqw, 44px);
   aspect-ratio: 1;
   border-radius: 50%;
   touch-action: manipulation;
 }
-.terrain button span,
+.river-number,
 .job-number {
   display: grid;
   place-items: center;
@@ -191,7 +213,8 @@
     color 0.25s,
     scale 0.32s var(--ease);
 }
-.terrain button span {
+.river-number {
+  grid-area: 1 / 1;
   width: clamp(21px, 3.95cqw, 29px);
   background: #0a2934;
   border: 1px solid #e2ffff;
@@ -199,7 +222,10 @@
     0 2px 5px #021319a8,
     0 0 0 2px #0f263961;
 }
-.terrain button[data-current="true"] span {
+.terrain button[data-current="true"] {
+  z-index: 3;
+}
+.terrain button[data-current="true"] .river-number {
   background: #eafffc;
   color: #0c232f;
   border-color: #faffff;
@@ -209,6 +235,44 @@
     0 2px 10px #012431b8;
   scale: 1.11;
 }
+/* The selected company rises above the bend. Its anchor stays on the current. */
+.terrain button[data-current="true"] .river-number:not(:only-child) {
+  color: transparent;
+  scale: 0.31;
+}
+.terrain .company-mark {
+  grid-area: 1 / 1;
+  width: clamp(23px, 8.3cqw, 42px);
+  opacity: 0;
+  transform: scale(0.45);
+  pointer-events: none;
+  transition:
+    opacity 0.14s,
+    transform 0.28s var(--ease);
+}
+.terrain .company-mark::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  height: 19%;
+  width: 1px;
+  background: #eafffc;
+  box-shadow: 0 0 2px #052733;
+}
+.terrain button[data-current="true"] .company-mark {
+  opacity: 1;
+  transform: translateY(-69%);
+  pointer-events: auto;
+}
+@container (max-width: 360px) {
+  .terrain .river-number {
+    width: 19px;
+  }
+  .terrain .company-mark {
+    box-shadow: 0 0 0 1px #0b3341, 0 0 0 2px #a7f0f2c9;
+  }
+}
 .terrain button[data-current="true"]::after {
   content: "";
   position: absolute;
@@ -217,6 +281,7 @@
   border-radius: 50%;
   border: 1px solid #caffff;
   opacity: 0;
+  pointer-events: none;
   animation: ripple 1.05s ease-out;
 }
 @keyframes ripple {
@@ -260,8 +325,53 @@
 .roles [data-current="true"] h3 {
   color: var(--water);
 }
+.company-mark {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: white;
+  box-shadow:
+    0 0 0 2px #0b3341,
+    0 0 0 3px #a7f0f2c9,
+    0 3px 9px #00131dc9;
+}
+.company-mark img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 89%;
+  height: 89%;
+  object-fit: contain;
+  border-radius: 50%;
+}
+.company-mark img[src$=".svg"] {
+  width: 60%;
+  height: 60%;
+  border-radius: 0;
+}
+.job .company-mark {
+  width: var(--mark-size);
+  transition: box-shadow 0.25s;
+}
+/* Quiet, glacial ink in the list. Only the mark paired with the river is in colour. */
+.roles [data-current="false"] .company-mark {
+  background: linear-gradient(145deg, #1e3543, #0d1c28);
+  box-shadow: inset 0 0 0 1px #a5d9e14d;
+}
+.roles [data-current="false"] .company-mark img {
+  mix-blend-mode: screen;
+  filter: grayscale(1) invert(1) brightness(1.23);
+  opacity: 0.86;
+}
+/* Twigg already has a light symbol on a dark ground. */
+.roles [data-current="false"] .company-mark img[src$="/twigg.png"] {
+  filter: grayscale(1) contrast(1.35) brightness(1.5);
+}
 .job-number {
-  width: clamp(23px, 1.95vw, 32px);
+  width: var(--mark-size);
   color: var(--fine);
   border: 1px solid #b3cbd983;
 }
@@ -271,8 +381,8 @@
 }
 .job {
   display: grid;
-  grid-template-columns: auto 1fr auto 20px;
-  gap: 1.25vw;
+  grid-template-columns: var(--mark-size) minmax(0, 1fr) auto 20px;
+  gap: var(--role-gap);
   align-items: center;
   padding: clamp(17px, 1.57vw, 32px) 0;
 }
@@ -285,6 +395,13 @@
 }
 .job h3 {
   transition: color 0.22s;
+}
+.job h3 small.meta {
+  display: inline-block;
+  vertical-align: middle;
+  margin-inline-start: 0.8em;
+  font-size: clamp(10px, 0.78vw, 14px);
+  color: var(--water);
 }
 .job p {
   color: var(--fine);
@@ -307,10 +424,34 @@
   transform: rotate(0);
 }
 .role-story {
-  margin-left: calc(clamp(23px, 1.95vw, 32px) + 1.25vw);
+  margin-left: calc(var(--mark-size) + var(--role-gap));
   padding: 0 5% 1.6em 0;
+  text-wrap: pretty;
+}
+.role-story h4 {
+  font-size: 1.16em;
+  font-weight: 570;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  margin-bottom: 0.65em;
+}
+.role-credit {
+  margin-top: 1.2em;
+  padding-left: 0.85em;
+  border-left: 2px solid currentColor;
+  color: var(--water);
+  font-size: 0.93em;
+  line-height: 1.45;
+}
+.role-credit a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.role-credit svg {
+  flex: none;
 }
 .role-story ul {
+  color: #ced9df;
   list-style: disc;
   padding-left: 1.1em;
 }
@@ -321,6 +462,13 @@
   margin-top: 0.52em;
 }
 @media (max-width: 1000px) {
+  .chapter-intro {
+    display: block;
+  }
+  .chapter-intro > p {
+    max-width: 62ch;
+    margin-bottom: 2rem;
+  }
   .job .meta,
   .subhead {
     font-size: 11px;
@@ -349,19 +497,30 @@
     transform: translateX(-50%);
     margin: -12px 0 1.5rem;
   }
-  .job {
-    gap: 12px;
-  }
 }
 @media (max-width: 520px) {
   .chapter-caption {
     font-size: 10px;
     letter-spacing: 0;
   }
-  .job {
-    grid-template-columns: auto 1fr 20px;
-    gap: 9px;
+  .relief figcaption {
+    flex-wrap: wrap;
+    gap: 8px;
   }
+  .job h3 {
+    font-size: clamp(21px, 6.1vw, 24px);
+  }
+}
+@media (max-width: 520px), (min-width: 801px) and (max-width: 1050px) {
+  .role-story {
+    margin-left: 0;
+    padding-right: 0;
+  }
+  .job {
+    grid-template-columns: var(--mark-size) minmax(0, 1fr) 20px;
+    row-gap: 6px;
+  }
+  .job .company-mark,
   .job-number {
     grid-row: 1/3;
   }
@@ -372,17 +531,10 @@
   .job .meta {
     color: var(--fine);
   }
-  .relief figcaption {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .job h3 {
-    font-size: clamp(21px, 6.1vw, 24px);
-  }
 }
 #beyond-code {
   isolation: isolate;
-  background: #ff6a36;
+  background: var(--journal-orange);
   color: #171a1d;
   overflow: clip;
   padding-block: clamp(58px, 5vw, 112px);
@@ -442,6 +594,7 @@
   filter: brightness(0);
 }
 .journal {
+  --entry-offset: clamp(30px, 2.8vw, 62px);
   position: relative;
   display: grid;
   grid-template-columns: 0.88fr 1.12fr;
@@ -458,20 +611,29 @@
   display: flex;
   align-items: center;
   width: 100%;
-  gap: 1.3vw;
-  padding: clamp(16px, 1.6vw, 35px) 0;
-  font-size: clamp(24px, 3vw, 65px);
+  padding: clamp(14px, 1.06vw, 24px) 0;
+  font-size: clamp(24px, 2.63vw, 59px);
   font-weight: 610;
   font-variation-settings: "wdth" 85;
   letter-spacing: -0.05em;
   text-align: left;
   line-height: 1.05;
 }
-.journal-entry .meta {
+.journal-entry > .meta {
   letter-spacing: 0;
   font-size: clamp(11px, 1vw, 20px);
+  flex: 0 0 var(--entry-offset);
+}
+.journal-highlight {
+  display: block;
+  margin-top: 0.55em;
+  color: #49200f;
+  font-size: clamp(10px, 0.82vw, 16px);
+  letter-spacing: 0.045em;
+  line-height: 1.35;
 }
 .journal-entry svg {
+  flex-shrink: 0;
   width: 0.85em;
   height: 0.85em;
   margin-left: auto;
@@ -490,7 +652,7 @@
   font-size: clamp(16px, 1.27vw, 25px);
   letter-spacing: -0.015em;
   line-height: 1.45;
-  margin: -0.2em 0 1.5em;
+  margin: 0 1.2em 1.3em var(--entry-offset);
   max-width: 48ch;
   animation: field-note 0.24s var(--ease);
 }
@@ -535,16 +697,21 @@
 .journal[data-photo="3"] figure {
   --tilt: -1.2deg;
 }
+.journal[data-photo="4"] figure {
+  --tilt: 1.8deg;
+}
 .album figure:before {
   content: "";
   position: absolute;
-  top: -3%;
-  left: 35%;
+  /* Straddle the centre of the paper edge, above the back row in group shots. */
+  top: -5%;
+  left: 50%;
+  translate: -50% 0;
   width: 30%;
-  height: 10%;
+  height: 9%;
   background: url("/grain.svg"), #ecd9a8e3;
   box-shadow: 0 2px 3px #45270c1a;
-  rotate: -7deg;
+  rotate: -4deg;
   clip-path: polygon(
     0 2%,
     100% 0,
@@ -572,29 +739,85 @@
 .album-photos {
   display: block;
   width: 100%;
-  aspect-ratio: 1.65;
+  /* Fit the full width of the group photos without moving the filmstrip between entries. */
+  aspect-ratio: 1.96;
   position: relative;
   overflow: hidden;
   background: #16262c;
 }
-.album-photos img {
-  object-fit: cover;
+.album-page {
+  position: absolute;
+  inset: 0;
+  display: grid;
   transition:
     opacity 0.3s,
     transform 0.45s var(--ease);
 }
-.album-photos img[aria-hidden="true"] {
+.album-page[aria-hidden="true"] {
   opacity: 0;
   transform: scale(1.06);
+  pointer-events: none;
 }
-.album-photos img:nth-child(2) {
-  object-position: 50% 66%;
+.album-frame {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
 }
-.album-photos img:nth-child(3) {
-  object-position: 50% 18%;
+.album-frame img {
+  object-fit: cover;
 }
-.album-photos img:last-child {
-  object-position: 50% 30%;
+.album-collage {
+  grid-template-columns: 2.2fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: clamp(3px, 0.38vw, 7px);
+  background: #fff2d4;
+}
+.album-collage .album-frame:first-child {
+  grid-row: 1 / -1;
+}
+.medals {
+  position: absolute;
+  width: 25%;
+  top: -12%;
+  left: -5%;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px #4f20085c) drop-shadow(2px 5px 4px #30170054);
+  transform-origin: 50% 10%;
+  rotate: -6deg;
+  transition: rotate 0.45s var(--ease);
+  animation: pin-medal 0.48s var(--ease);
+}
+.medals img {
+  width: 100%;
+  height: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .album-photos:is(:hover, :focus-visible) + .medals {
+    rotate: -2deg;
+  }
+  .album-photos:is(:hover, :focus-visible) + .medals::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    mask: url("/skills-medals.webp") center / contain no-repeat;
+    background: linear-gradient(108deg, transparent 43%, #fff7d280 49%, transparent 55%) 100% 0 / 300% 100%;
+    animation: medal-reflection 0.72s ease-in-out both;
+  }
+}
+@keyframes medal-reflection {
+  to {
+    background-position: 0 0;
+  }
+}
+@keyframes pin-medal {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) rotate(12deg);
+  }
+  60% {
+    transform: rotate(-4deg);
+  }
 }
 .album figure:has(button:hover) {
   rotate: 0deg;
@@ -603,15 +826,89 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1.12em 0.12em;
+  gap: 12px;
+  padding: 0.42em 0.2em;
   font-weight: 600;
   letter-spacing: -0.025em;
   font-size: clamp(14px, 1.26vw, 24px);
   line-height: 1.1;
 }
-.album figcaption .meta {
-  color: #71442d;
-  font-size: clamp(10px, 0.9vw, 18px);
+.open-album {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  flex-shrink: 0;
+  font-size: clamp(12px, 0.96vw, 18px);
+  font-weight: 550;
+  color: #67371d;
+}
+.open-album svg {
+  transition: scale 0.24s var(--ease);
+}
+.open-album:is(:hover, :focus-visible) svg {
+  scale: 1.23;
+}
+.photo-viewer {
+  background: #10161c;
+  color: #fff6de;
+  width: min(94vw, 1360px);
+  max-height: 96dvh;
+  font-size: clamp(15px, 1.18vw, 20px);
+  line-height: 1.3;
+  font-weight: 500;
+}
+.photo-viewer::backdrop {
+  background: #060d15e8;
+}
+.viewer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: center;
+  padding: 8px clamp(8px, 1.25vw, 20px);
+}
+.viewer-bar .meta {
+  margin-left: 0.75em;
+  color: #ff9a66;
+}
+.viewer-bar button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #fff6de77;
+  transition: color 0.16s, background 0.16s;
+}
+.viewer-bar button:is(:hover, :focus-visible) {
+  color: #10161c;
+  background: #fff6de;
+}
+#beyond-code .photo-viewer :focus-visible {
+  outline-color: #ffa979;
+}
+.viewer-bar .external {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #ffaf83;
+  font-size: 0.88em;
+  min-height: 36px;
+}
+.viewer-image {
+  position: relative;
+  width: 100%;
+  height: min(76dvh, 94dvh - 166px);
+  min-height: 120px;
+  touch-action: pan-y pinch-zoom;
+  background: #080e13;
+}
+.viewer-image img {
+  object-fit: contain;
+  animation: field-note 0.2s var(--ease);
 }
 .filmstrip {
   display: flex;
@@ -651,7 +948,6 @@
 .filmstrip button:is([aria-pressed="true"], :hover, :focus-visible) img {
   filter: none;
   opacity: 1;
-  transform: scale(1.1);
 }
 .filmstrip button[aria-pressed="true"] {
   outline: 2px solid #fff3c9;
@@ -687,13 +983,12 @@
     grid-row: 2;
   }
   .journal-entry {
-    gap: 14px;
     font-size: clamp(23px, 5.5vw, 40px);
     padding-block: 13px;
   }
   .journal-row p {
     font-size: 15px;
-    margin: 0 0 15px;
+    margin: 0 0 15px var(--entry-offset);
     max-width: none;
   }
   .album {
@@ -709,9 +1004,14 @@
   }
   .album figcaption {
     font-size: clamp(12px, 3.1vw, 18px);
+    gap: 6px;
+    padding-block: 0.2em;
   }
-  .album figcaption .meta {
-    font-size: 10px;
-    letter-spacing: 0;
+  .open-album {
+    font-size: 12px;
+  }
+  .medals {
+    top: -10%;
+    left: -4%;
   }
 }

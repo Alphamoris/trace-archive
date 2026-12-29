@@ -37,10 +37,14 @@
 .precision .nib {
   width: 21px;
   height: 24px;
+  fill: var(--pointer-accent, #ff602e);
+  stroke: #13161b;
   translate: -1px -1px;
   filter: drop-shadow(0 1px 1px #0005);
   transform-origin: 1px 1px;
   transition:
+    fill 0.14s,
+    stroke 0.14s,
     scale 0.16s,
     opacity 0.16s;
 }
@@ -49,11 +53,12 @@
   width: 9px;
   aspect-ratio: 1;
   border: 1px solid #151619;
-  background: #ff5a1d;
+  background: var(--pointer-accent, #ff5a1d);
   box-shadow: 0 0 0 1.5px #fff6e6;
   translate: -50% -50%;
   border-radius: 50%;
   transition:
+    background-color 0.14s,
     scale 0.16s,
     rotate 0.28s,
     border-radius 0.25s;
@@ -149,6 +154,15 @@
     scale 0.24s var(--ease),
     opacity 0.14s;
 }
+.lens-tray {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 100%;
+}
+.precision[data-mode="lens"] .lens-tray {
+  will-change: transform;
+}
 .lens-image,
 .lens-previous {
   display: block;
@@ -182,11 +196,33 @@
   width: 5px;
 }
 
-.precision[data-river] .nib {
-  fill: #85ebf0;
+.precision[data-section="experience"] {
+  --pointer-accent: #85ebf0;
+  --cue-fill: #a7f0ee;
+  --cue-ink: #08232b;
 }
-.precision[data-river]::before,
-.precision[data-river] .cue {
-  background: #a7f0ee;
-  color: #08232b;
+.precision[data-section="credentials"] {
+  /* The arrow needs to read on both the felt and the cream cards. */
+  --pointer-accent: #56e6a1;
+  --cue-fill: var(--felt);
+  --cue-ink: white;
+  --cue-border: var(--pointer-accent);
+}
+.precision[data-section="beyond-code"] {
+  --pointer-accent: var(--journal-orange);
+}
+.precision[data-section="projects"] {
+  --pointer-accent: var(--project-peach);
+}
+.precision[data-section="feedback"] {
+  --pointer-accent: var(--post-red);
+  --cue-ink: white;
+}
+.precision[data-section="contact"] {
+  --pointer-accent: var(--cabin-glow);
+}
+.precision[data-section] .cue {
+  background-color: var(--cue-fill, var(--pointer-accent));
+  color: var(--cue-ink, var(--ink));
+  border-color: var(--cue-border, var(--ink));
 }

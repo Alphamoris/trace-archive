@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { profile } from "@/content/profile";
 import "./globals.css";
 import "./cover.css";
 import "./cursor.css";
@@ -25,9 +26,8 @@ const plex = localFont({
   display: "swap",
 });
 
-const title = "Dhanush Kumar S · Software Engineer — Alphamoris";
-const description =
-  "Dhanush Kumar S builds backend services, AI systems and cloud infrastructure. Try eleven interactive engineering projects on Alphamoris.";
+const title = `${profile.name} · ${profile.profession} — Alphamoris`;
+const description = profile.summary;
 export const metadata: Metadata = {
   metadataBase: new URL("https://alphamoris.dev"),
   title,

@@ -122,7 +122,7 @@ function useMountainPrints() {
       typeof createImageBitmap === "undefined"
     ) return;
     const image = source.current!;
-    const layers = image.parentElement!.querySelectorAll<HTMLCanvasElement>(".mountain-print");
+    const layers = image.closest(".landscape")!.querySelectorAll<HTMLCanvasElement>(".mountain-print");
     let worker: Worker | undefined;
     let url = "";
     let version = 0;
@@ -173,7 +173,7 @@ function useMountainPrints() {
             setReady(true);
           }
         };
-        const job: MountainJob = { image: bitmap, palettes: lights.map((item) => item.ink) };
+        const job: MountainJob = { image: bitmap, palettes: lights };
         worker.postMessage(job, [bitmap]);
       } catch {
         // The SVG path remains fully interactive if a worker or bitmap is unavailable.
@@ -222,6 +222,7 @@ export function Landscape({ children }: { children: ReactNode }) {
     let timer: number | undefined;
     let inView = false;
     let held = false;
+    let lastInspection = -Infinity;
 
     // Each return or manual choice gets a full interval. Never catch up on missed phases.
     function canAdvance() {
@@ -233,19 +234,24 @@ export function Landscape({ children }: { children: ReactNode }) {
         !document.querySelector("dialog[open]")
       );
     }
-    function schedule() {
+    function schedule(delay = phaseInterval) {
       window.clearTimeout(timer);
       if (!canAdvance()) return;
       timer = window.setTimeout(() => {
         if (!canAdvance()) return;
+        // Give an active sweep of the loupe priority. No timer churn on moves,
+        // no pause for a stationary pointer and no delay on manual changes.
+        const wait = lastInspection + 800 - performance.now();
+        if (wait > 0) return schedule(wait);
         setPhase(({ index }) => ({
           index: (index + 1) % lights.length,
           previous: index,
           automatic: true,
         }));
         schedule();
-      }, phaseInterval);
+      }, delay);
     }
+    const restart = () => schedule();
     function hold(event: PointerEvent) {
       if (!event.isPrimary || event.button !== 0) return;
       held = true;
@@ -269,8 +275,11 @@ export function Landscape({ children }: { children: ReactNode }) {
     button.addEventListener("pointerdown", hold, { signal });
     button.addEventListener("lostpointercapture", release, { signal });
     button.addEventListener("pointercancel", release, { signal });
-    button.addEventListener("click", schedule, { signal });
-    button.addEventListener("keydown", schedule, { signal });
+    source.current?.addEventListener("pointermove", (event) => {
+      if (event.pointerType === "mouse") lastInspection = performance.now();
+    }, { passive: true, signal });
+    button.addEventListener("click", restart, { signal });
+    button.addEventListener("keydown", restart, { signal });
     stillMode.current = still.matches;
     function syncMotion() {
       stillMode.current = still.matches;
@@ -278,16 +287,16 @@ export function Landscape({ children }: { children: ReactNode }) {
       schedule();
     }
     still.addEventListener("change", syncMotion, { signal });
-    document.addEventListener("visibilitychange", schedule, { signal });
-    document.addEventListener("toggle", schedule, { capture: true, signal });
-    document.addEventListener("close", schedule, { capture: true, signal });
+    document.addEventListener("visibilitychange", restart, { signal });
+    document.addEventListener("toggle", restart, { capture: true, signal });
+    document.addEventListener("close", restart, { capture: true, signal });
     return () => {
       window.clearTimeout(timer);
       size.disconnect();
       observer.disconnect();
       listeners.abort();
     };
-  }, []);
+  }, [source]);
   const drag = useRef<{
     x: number;
     index: number;
@@ -331,6 +340,7 @@ export function Landscape({ children }: { children: ReactNode }) {
           }}
         />
       )}
+      <span className="night-sky" aria-hidden="true" />
       <div className="landscape" data-printed={ready || undefined}>
         <button
           type="button"
@@ -404,41 +414,40 @@ export function Landscape({ children }: { children: ReactNode }) {
           </span>
           <Moon />
         </button>
-        <Image
-          ref={source}
-          className="range"
-          alt=""
-          draggable={false}
-          src="/ascent.webp"
-          fill
-          preload
-          sizes={landscapeSizes}
-          quality={86}
-          data-ink={light.name}
-          style={ready ? undefined : { filter: `url(#range-${index})` }}
-        />
-        {!ready && crossing && (
+        <div className="range-source">
           <Image
-            key={`photo-${previous}`}
-            className="range-previous"
+            ref={source}
+            className="range"
             alt=""
             draggable={false}
             src="/ascent.webp"
             fill
-            loading="eager"
+            preload
             sizes={landscapeSizes}
             quality={86}
-            data-ink={lights[previous].name}
-            style={{ filter: `url(#range-${previous})` }}
+            style={ready ? undefined : { filter: `url(#range-${index})` }}
           />
-        )}
+          {!ready && crossing && (
+            <Image
+              key={`photo-${previous}`}
+              className="range-previous"
+              alt=""
+              draggable={false}
+              src="/ascent.webp"
+              fill
+              loading="eager"
+              sizes={landscapeSizes}
+              quality={86}
+              style={{ filter: `url(#range-${previous})` }}
+            />
+          )}
+        </div>
         <div className="mountain-prints" aria-hidden="true">
           {lights.map(({ name }, i) => (
             <canvas
               key={name}
               width={1}
               height={1}
-              data-ink={name}
               className={
                 "mountain-print" +
                 (i === index ? " range-current" : i === previous ? " range-previous" : "")
@@ -446,7 +455,6 @@ export function Landscape({ children }: { children: ReactNode }) {
             />
           ))}
         </div>
-        <span className="valley-shadow" aria-hidden="true" />
         <span className="range-light" aria-hidden="true" />
         {/* Keep the outgoing weather moving until the previous terrain has faded. */}
         {automatic && crossing && <Sky key={previous} phase={lights[previous].name} />}

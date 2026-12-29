@@ -78,8 +78,8 @@ export function WriteNote({ email }: { email: string }) {
         </div>
         <h3 id="letter-title">Write a postcard</h3>
         <p>
-          Pick a stamp and write to me. You’ll send the note from your email app. I review notes
-          before sharing them here.
+          What do you remember about working together? Pick a stamp and send your note
+          from your email app. I read each one before sharing it here.
         </p>
         <form
           onSubmit={(event) => {

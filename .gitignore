@@ -42,3 +42,4 @@ next-env.d.ts
 
 # Local private source backup
 /resumeData.private.ts
+/.local-originals/

@@ -247,7 +247,7 @@ details[open] > .study-inside {
   position: absolute;
   inset: -70% -50%;
   pointer-events: none;
-  background: radial-gradient(ellipse, #ffae6270, #ff53164d 22%, transparent 69%);
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--cabin-glow) 44%, transparent), #ff53164d 22%, transparent 69%);
   opacity: var(--windows);
   scale: 0.72;
   transition:

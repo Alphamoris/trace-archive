@@ -1,40 +1,59 @@
-import { roles } from "@/content/profile";
+import Image from "next/image";
+import { profile, roles } from "@/content/profile";
 import { Expedition } from "./expedition";
-import { Heading, Plus } from "./marks";
+import { External, Heading, Plus } from "./marks";
 
 export function Experience() {
+  const stops = roles.map(({ id, company, location, logo }) => ({
+    id,
+    company,
+    location,
+    mark: logo && (
+      <span className="company-mark" aria-hidden="true">
+        <Image src={logo} alt="" width={48} height={48} unoptimized />
+      </span>
+    ),
+  }));
+
   return (
     <section className="plate night" id="experience" aria-labelledby="experience-title">
-      <Heading id="experience" note="2024 — Present" />
-      <Expedition
-        stops={roles.map(({ company, location }) => ({
-          id:
-            company === "BRIHAT INFO TECH"
-              ? "brihat"
-              : company.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-          company,
-          location,
-        }))}
-      >
+      <div className="chapter-intro">
+        <Heading id="experience" note="2024 — Present" />
+        <p>{profile.about}</p>
+      </div>
+      <Expedition stops={stops}>
         {roles.map((job, index) => (
-          <details key={job.company}>
+          <details key={job.id}>
             <summary className="job">
-              <span className="job-number" aria-hidden="true">
-                {index + 1}
-              </span>
+              {stops[index].mark || (
+                <span className="job-number" aria-hidden="true">
+                  {index + 1}
+                </span>
+              )}
               <div>
-                <h3>{job.company}</h3>
-                <p>{job.role}</p>
+                <h3>
+                  {job.company}
+                  {job.affiliation && <small className="meta">{job.affiliation}</small>}
+                </h3>
+                <p>{job.title}</p>
               </div>
               <span className="meta">{job.period}</span>
               <Plus />
             </summary>
             <div className="role-story">
+              <h4>{job.focus}</h4>
               <ul>
-                {job.points.map((point) => (
+                {job.responsibilities.map((point) => (
                   <li key={point}>{point}</li>
                 ))}
               </ul>
+              {job.recognition && (
+                <p className="role-credit">
+                  {job.recognition.url ? (
+                    <External href={job.recognition.url}>{job.recognition.text}</External>
+                  ) : job.recognition.text}
+                </p>
+              )}
             </div>
           </details>
         ))}

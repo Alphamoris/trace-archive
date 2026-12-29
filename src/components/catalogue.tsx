@@ -5,31 +5,30 @@ import { useMemo, useState, type CSSProperties } from "react";
 import type { CredentialRecord } from "@/content/profile";
 import { External, Plus, Arrow } from "./marks";
 
-// Editorial order for a cloud, AI and backend portfolio. The face value on a
-// chip is the number of records, never a score. Unlisted issuers follow these.
-const providers = [
-  ["Amazon Web Services Training and Certification", "AWS", "#b2381f"],
-  ["Microsoft", "Microsoft", "#21549a"],
-  ["Rubrik", "Rubrik", "#146480"],
+// The chip uses the issuer's symbol. Palantir and McKinsey.org use the
+// artwork from their records. New providers can follow the same convention.
+const providers: [issuer: string, name: string, color: string, file?: string][] = [
+  ["Amazon Web Services Training and Certification", "AWS", "#ae5321", "aws.png"],
+  ["Microsoft", "Microsoft", "#21549a", "microsoft.png"],
+  ["Rubrik", "Rubrik", "#087375", "rubrik.png"],
   ["Palantir Technologies", "Palantir", "#1b202c"],
-  ["MongoDB", "MongoDB", "#207457"],
-  ["Meta", "Meta", "#4f427c"],
-  ["Coursera", "Coursera", "#23528e"],
-  ["Postman", "Postman", "#b6451b"],
-  ["McKinsey.org", "McKinsey.org", "#6a3346"],
+  ["MongoDB", "MongoDB", "#207457", "mongodb.png"],
+  ["Meta", "Meta", "#344997", "meta.svg"],
+  ["Coursera", "Coursera", "#23528e", "coursera.png"],
+  ["Postman", "Postman", "#b6451b", "postman.svg"],
+  ["McKinsey.org", "McKinsey.org", "#193573"],
 ];
 
 function buildDeck(entries: CredentialRecord[]) {
   const order = providers.map(([issuer]) => issuer);
   const issuers = [...new Set([...order, ...entries.map((entry) => entry.issuer)])];
-  return issuers
-    .map((issuer, i) => ({
-      issuer,
-      name: providers[i]?.[1] ?? issuer,
-      color: providers[i]?.[2] ?? "#163c34",
-      cards: entries.filter((entry) => entry.issuer === issuer),
-    }))
-    .filter((provider) => provider.cards.length);
+  return issuers.flatMap((issuer, i) => {
+    const [, name = issuer, color = "#163c34", file] = providers[i] ?? [];
+    const cards = entries.filter((entry) => entry.issuer === issuer);
+    if (!cards[0]) return [];
+    const logo = file ? "/credentials/providers/" + file : cards[0].badgeImage;
+    return [{ issuer, name, color, logo, cards }];
+  });
 }
 
 function dates(entry: CredentialRecord) {
@@ -117,6 +116,14 @@ function CardFace({
             draggable={false}
           />
         </div>
+        <Image
+          className="card-badge"
+          src={entry.badgeImage}
+          alt=""
+          fill
+          sizes="(max-width: 960px) 96px, 200px"
+          draggable={false}
+        />
       </div>
       <h4 id={`record-${index}`}>{title}</h4>
       {entry.href ? (
@@ -190,16 +197,23 @@ export function Catalogue({ entries }: { entries: CredentialRecord[] }) {
                 data-cue="deal"
                 onClick={() => select(i)}
                 aria-controls="credential-hand"
+                aria-label={`${item.name}, ${item.cards.length} ${item.cards.length === 1 ? "credential" : "credentials"}`}
                 style={{ "--chip": item.color } as CSSProperties}
               >
-                <span className="chip">
-                  <b>{item.cards.length}</b>
-                </span>
-                <span>
-                  {item.name}
-                  <span className="sr-only">
-                    {item.cards.length === 1 ? " credential" : " credentials"}
+                <span className="chip" aria-hidden="true">
+                  <span className="chip-inlay" data-brand={item.name}>
+                    <Image
+                      src={item.logo}
+                      alt=""
+                      width={56}
+                      height={56}
+                      unoptimized={item.logo.startsWith("/credentials/providers/")}
+                      draggable={false}
+                    />
                   </span>
+                </span>
+                <span className="chip-label">
+                  {item.name} <sup>{item.cards.length}</sup>
                 </span>
               </button>
             ))}
@@ -231,13 +245,16 @@ export function Catalogue({ entries }: { entries: CredentialRecord[] }) {
           {deck.flatMap((item) =>
             item.cards.map((record) => {
               const description = (
-                <span>
-                  <span className="meta">{item.name}</span>
-                  <strong>{record.title}</strong>
-                  <span className="cert-dates">
-                    {dates(record)}
-                    {record.href?.includes("credly.com/users/") && " · Credly profile"}
-                    {!record.href && " · Verification unavailable"}
+                <span className="record">
+                  <Image src={record.badgeImage} alt="" width={72} height={72} />
+                  <span>
+                    <span className="meta">{item.name}</span>
+                    <strong>{record.title}</strong>
+                    <span className="cert-dates">
+                      {dates(record)}
+                      {record.href?.includes("credly.com/users/") && " · Credly profile"}
+                      {!record.href && " · Verification unavailable"}
+                    </span>
                   </span>
                 </span>
               );

@@ -10,7 +10,7 @@ export function Contact() {
       <Image className="refuge" alt="" width={1942} height={809} src="/refuge.webp" unoptimized />
       <RefugeStars />
       <Lightning scene="refuge" />
-      <Heading id="contact" note="End of archive" />
+      <Heading id="contact" note="Work with me" />
       <div className="contact-grid">
         <div className="reach">
           <a href={"mailto:" + profile.email}>
