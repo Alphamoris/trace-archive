@@ -12,7 +12,7 @@ import type {
 
 export const personalInfo: PersonalInfo = {
   name: "Dhanush Kumar S",
-  profession: "Product Engineer · AI & Backend",
+  profession: "AI · Product · Platform Engineering",
   headline: "Tech nomad by choice. Builder by instinct.",
   summary: "Dhanush Kumar S builds AI infrastructure at Rackspace, shipped self-service APIs at Anakin and founded INGENIOUS, a community of 500+ developers.",
   about: "",
@@ -67,39 +67,44 @@ export const experience: Experience[] = [
     logo: "/companies/rackspace.svg",
     location: "Remote",
     period: "2026 – Present",
-    focus: "Running CoffeeChat on Rackspace hardware",
+    focus: "Enterprise AI infrastructure · 4,000+ Rackers",
     recognition: {
-      text: "Rackspace VP Ben Blanquera featured my work in his CoffeeChat rollout post.",
+      text: "Rackspace VP Ben Blanquera featured my work in his CoffeeChat rollout announcement.",
       url: "https://www.linkedin.com/posts/benblanquera_a-proud-moment-this-week-as-we-roll-out-coffeechat-share-7539536451269738496-Lc_a/",
     },
     responsibilities: [
-      "I designed the infrastructure for CoffeeChat, our internal AI assistant. We rolled it out to more than 4,000 Rackspace employees worldwide.",
-      "I automated model deployments and used Kubernetes autoscaling to match capacity to demand across multiple language models.",
-      "I also built a regulatory research agent with finance and healthcare specialists, turning the compliance questions they handle into workflows the agent could follow.",
+      "Designed the infrastructure and deployment architecture for CoffeeChat, Rackspace's internal AI assistant, rolled out to 4,000+ employees worldwide. Built around self-hosted models running on Rackspace's own infrastructure rather than relying on external cloud inference services.",
+
+      "Designed the Kubernetes architecture, model-serving and inference layers, technology stack and CI/CD workflows, establishing the foundations for reliable, maintainable and scalable enterprise AI operations.",
+
+      "Contributed to a confidential regulatory-intelligence agent for BFSI and healthcare, working directly with domain specialists with 25+ years of experience to translate complex regulations, relevant clauses and regulatory updates into structured agent workflows."
     ],
     technologies: [
       "Generative AI",
       "Agentic AI",
-      "LLM Inference",
+      "Self-hosted LLM Inference",
       "Kubernetes",
+      "Horizontal Pod Autoscaling",
+      "Model Serving",
       "CI/CD",
-      "System Design",
-      "AI Infrastructure"
+      "System Architecture"
     ]
   },
   {
     id: "anakin",
     title: "Software Development Engineer Intern",
     company: "Anakin",
-    affiliation: "YC S21",
+    affiliation: "Y Combinator · S21",
     logo: "/companies/anakin.png",
     location: "Bengaluru",
     period: "Apr–Jun 2026",
-    focus: "From signup to a paid API call",
+    focus: "Self-service developer APIs · 100K+ daily requests",
     responsibilities: [
-      "Anakin wanted customers to use its web data platform without waiting for a custom integration. I built the backend for self-service access to APIs handling 100,000+ requests a day.",
-      "I connected onboarding, subscriptions and payments so developers could buy a plan and start making authenticated requests.",
-      "I added security checks, automated deployments and brought service monitoring into one place.",
+      "Built the backend foundation for Anakin's transition towards self-service developer APIs, enabling customers to access its web-data extraction infrastructure and integrate structured data into their own applications.",
+
+      "Engineered the core API access, authentication, payment and subscription workflows, allowing developers to onboard, obtain API keys, manage plans and consume services independently.",
+
+      "Implemented security middleware, automated CI/CD pipelines and service monitoring for an API platform handling 100,000+ requests daily."
     ],
     technologies: [
       "Python",
@@ -108,7 +113,9 @@ export const experience: Experience[] = [
       "Redis",
       "AWS",
       "Payment Systems",
-      "API Architecture",
+      "Stripe",
+      "PayPal API",
+      "API Security",
       "CI/CD"
     ]
   },
@@ -119,20 +126,23 @@ export const experience: Experience[] = [
     logo: "/companies/twigg.png",
     location: "Bengaluru",
     period: "Jan–Mar 2026",
-    focus: "One transaction, one notification",
+    focus: "FinTech infrastructure · 100K+ daily transactions",
     responsibilities: [
-      "I built financial alerts that explained what had changed in a customer’s account. The service processed over 100,000 transactions a day for more than 1,000 customers.",
-      "The same transaction could arrive through a webhook and a later account sync. I made both paths safe to repeat so customers wouldn’t see the same payment twice.",
-      "I automated account updates through Finvu’s Account Aggregator network.",
+      "Designed intelligent financial notification workflows that analysed customer transaction patterns to determine which alerts mattered, when they should be delivered and how frequently users should receive them.",
+
+      "Engineered financial data ingestion and transaction-processing workflows using Finvu's Account Aggregator integration, handling scheduled account synchronisation, webhook events and transaction reconciliation.",
+
+      "Solved transaction duplication and idempotency challenges across asynchronous data flows, helping the platform reliably process 100,000+ daily transactions across an initial user base of approximately 1,000 customers."
     ],
     technologies: [
       "FinTech",
-      "Finvu API",
-      "Account Aggregator",
-      "Backend Engineering",
+      "Finvu Account Aggregator",
+      "Transaction Processing",
+      "Idempotency",
+      "Webhooks",
       "Event-Driven Architecture",
-      "Data Processing",
-      "Webhooks"
+      "Notification Systems",
+      "Data Processing"
     ]
   },
   {
@@ -142,11 +152,13 @@ export const experience: Experience[] = [
     logo: "/companies/brihatinfotech.png",
     location: "Remote",
     period: "Jul–Dec 2025",
-    focus: "One answer across Jira and GitHub",
+    focus: "Enterprise software · AI automation · 3D engineering",
     responsibilities: [
-      "I built an AI assistant that let administrators ask one question across Jira, GitHub and internal activity records.",
-      "I also built cloud management dashboards and the backend services behind them for client teams.",
-      "For a kitchen design client, I turned a customer’s measurements and style choices into a custom 3D model, saving designers from rebuilding each layout by hand.",
+      "Built an end-to-end MCP-powered enterprise AI assistant connecting internal systems, Jira and GitHub. Administrators could query workforce activity, employee availability, pending tickets and pull-request status through a single conversational interface.",
+
+      "Developed backend services and administrative dashboards for cloud management platforms, focusing on concurrent operations, infrastructure visibility and reliable data management.",
+
+      "Developed a Blender-based parametric kitchen-design workflow that transformed customer-selected designs and dimensions into automatically generated 3D interior models, reducing repetitive manual modelling."
     ],
     technologies: [
       "Python",
@@ -156,6 +168,7 @@ export const experience: Experience[] = [
       "Model Context Protocol",
       "Blender",
       "3D Automation",
+      "Concurrency",
       "System Design"
     ]
   },
@@ -166,13 +179,16 @@ export const experience: Experience[] = [
     logo: "/companies/lumaqi.svg",
     location: "Chennai",
     period: "Jan–Jun 2025",
-    focus: "Connecting a sales conversation to Shopify",
+    focus: "AI-powered commerce · Best Intern of the Year",
     recognition: {
-      text: "Best Intern of the Year · 9.8/10, ranked first among more than 20 interns.",
+      text: "Best Intern of the Year · 9.8/10 performance rating · Ranked first among 20+ interns.",
     },
     responsibilities: [
-      "I built a shopping assistant that connected Shopify to the sales team’s CRM. LUMAQI reported a 30% increase in sales, with the assistant contributing to that growth.",
-      "I worked with senior engineers to decide which changes would help customers complete a purchase and which could wait.",
+      "Built an AI-powered shopping assistant integrating Shopify with the sales team's CRM, contributing to a company-reported 30% increase in sales.",
+
+      "Worked closely with senior engineers, including professionals with 15+ years of experience, learning to approach complex problems through product understanding, architectural thinking and impact-driven prioritisation.",
+
+      "Focused engineering efforts on improvements with the greatest customer and business impact, translating product requirements into maintainable backend solutions."
     ],
     technologies: [
       "Python",
@@ -192,10 +208,11 @@ export const experience: Experience[] = [
     logo: "/companies/yal.svg",
     location: "Bengaluru",
     period: "Jul–Dec 2024",
-    focus: "Interactive pages that stay responsive",
+    focus: "Interactive experiences · Frontend performance",
     responsibilities: [
-      "I built interactive pages and motion sequences for YAL.AI. The team measured a 25% increase in engagement.",
-      "I reorganized how the frontend shared state across pages, contributing to a reported 30% improvement in site performance.",
+      "Developed immersive web experiences and complex motion-driven interfaces using modern frontend technologies, contributing to a reported 25% increase in user engagement.",
+
+      "Improved frontend architecture and application state management, contributing to a reported 30% improvement in website performance and a smoother user experience."
     ],
     technologies: [
       "Next.js",
@@ -215,10 +232,11 @@ export const experience: Experience[] = [
     logo: "/companies/remotemunshi.jpg",
     location: "Remote",
     period: "Apr–Jul 2024",
-    focus: "Payments and account access",
+    focus: "Financial services · Authentication & payments",
     responsibilities: [
-      "I built the sign-in and payment flows for a financial services platform, from the screens customers used to the APIs that handled each request.",
-      "I integrated the payment provider and automated deployments so the team could release updates consistently.",
+      "Developed full-stack customer authentication and payment workflows, connecting customer-facing interfaces with secure backend services.",
+
+      "Integrated third-party payment services, session management and deployment automation to support reliable financial application workflows."
     ],
     technologies: [
       "Python",
@@ -228,6 +246,7 @@ export const experience: Experience[] = [
       "AWS",
       "REST APIs",
       "Payment Integration",
+      "Authentication",
       "Git"
     ]
   }
