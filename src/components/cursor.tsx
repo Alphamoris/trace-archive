@@ -16,6 +16,7 @@ const symbols = {
   jump: "M5 5L17 17M6 17H17V6",
   return: "M11 19V3M4 10L11 3L18 10",
   external: "M5 17L17 5M6 5H17V16",
+  download: "M11 2V14M6 9L11 14L16 9M3 14V19H19V14",
   open: "M3 11H19M11 3V19",
   close: "M3 11H19",
   press: "M4 11L9 16L18 6",
@@ -47,6 +48,7 @@ function action(target: Element) {
     if (el.matches(".menu-button")) return "menu";
     if (el.matches(".signature .action")) return "write";
     if (el.matches(".album button")) return "photo";
+    if (el.matches("a[download]")) return "download";
     if (el.matches('a[href^="mailto:"]')) return "email";
     if (el.matches('a[href="#origin"]')) return "return";
     if (el.matches('a[href^="#"]')) return "jump";

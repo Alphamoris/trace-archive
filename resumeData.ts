@@ -1039,7 +1039,7 @@ export const feedback: readonly FeedbackEntry[] = [
     excerpt: "His ability to connect business goals with software architecture is a standout strength, making him a highly dependable and promising professional.",
     source: "https://alphamoris.dev/#guestbook",
   },
-  // Fictional layout examples for next dev. Replace with approved notes before publishing.
+  // Offline layout examples only. Published postcards come from Supabase.
   {
     previewOnly: true,
     author: "Mira",

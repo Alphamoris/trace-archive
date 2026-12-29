@@ -10,7 +10,7 @@ The starting point was the stock App Router scaffold with Next 16.5.3, React 19.
 - INGENIOUS appears under leadership. The owner reports 500+ developers, five national hackathon wins, a national bronze medal, a state gold medal and a six-month Bengaluru United contract. Paradox’s 30,000+ figure describes visits to the festival. It does not count software users or scans.
 - Both degrees are ongoing. The full-stack diploma is listed separately. The original achievement drafts remain in the résumé file for editing and are excluded from the journal.
 - The project descriptions and performance figures come from the owner. The visualizations illustrate the systems using local data. The X-ray prototype has no demonstrated clinical validation.
-- The [previous guestbook](https://alphamoris.dev/#guestbook) showed one published note after its asynchronous request completed. The new page quotes an excerpt with the original name, role and date. The writer’s identity has not been independently verified. Two fictional notes in `resumeData.ts` are visible during local development only. Replace them with approved notes before making them public. The form prepares an email for review and does not publish submissions.
+- Only approved Supabase postcards appear publicly. A sender can also see and download their own pending entry until the page reloads. The original [guestbook](https://alphamoris.dev/#guestbook) entry in `resumeData.ts` supplies an employer link when its author, role and date match a published note. Fictional examples stay out of the feed.
 
 ## Link review
 
